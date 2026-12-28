@@ -1,4 +1,4 @@
-using Shoparoon.Core;
+﻿using Shoparoon.Core;
 
 namespace Shoparoon.DataAccess.EntityFramework.Base;
 

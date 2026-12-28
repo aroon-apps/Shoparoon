@@ -1,4 +1,4 @@
-namespace Shoparoon.AppHost;
+﻿namespace Shoparoon.AppHost;
 
 internal static class Program
 {
@@ -23,7 +23,7 @@ internal static class Program
             .WithEnvironment("Mail__Host", mail.GetEndpoint("smtp").Property(EndpointProperty.Host))
             .WithEnvironment("Mail__Port", mail.GetEndpoint("smtp").Property(EndpointProperty.Port))
             .WithEnvironment("Shoparoon__AdministratorEmail", "admin@shoparoon.test");
-        server.WithEnvironment("Shoparoon__Origin", server.GetEndpoint("https"));
+        _ = server.WithEnvironment("Shoparoon__Origin", server.GetEndpoint("https"));
 
         builder.Build().Run();
     }

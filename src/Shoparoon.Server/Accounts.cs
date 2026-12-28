@@ -1,10 +1,10 @@
-using System.ComponentModel.DataAnnotations;
-using System.Security.Claims;
-using Basilisque.Base.Auth.DataAccess.EntityFramework.Relational.Model;
+﻿using Basilisque.Base.Auth.DataAccess.EntityFramework.Relational.Model;
 using Basilisque.Base.Auth.Server.Identity;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Identity;
 using Shoparoon.DataAccess.EntityFramework.Base;
+using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
 
 namespace Shoparoon.Server;
 
@@ -13,7 +13,7 @@ internal static class Accounts
     internal static void MapAccounts(this WebApplication app)
     {
         var api = app.MapGroup("/api/account");
-        api.MapGet("/", (HttpContext context, IAntiforgery antiforgery) =>
+        _ = api.MapGet("/", (HttpContext context, IAntiforgery antiforgery) =>
         {
             context.Response.Headers.CacheControl = "no-store";
             var token = antiforgery.GetAndStoreTokens(context).RequestToken!;
@@ -26,21 +26,24 @@ internal static class Accounts
             });
         });
 
-        api.MapPost("/login", async (Credentials input, SignInManager<LocalUser> signIn) =>
+        _ = api.MapPost("/login", async (Credentials input, SignInManager<LocalUser> signIn) =>
         {
             if (string.IsNullOrWhiteSpace(input.Email) || input.Email.Length > 256 ||
                 input.Password is not { Length: > 0 and <= 256 })
+            {
                 return Results.Unauthorized();
+            }
+
             var result = await signIn.PasswordSignInAsync(input.Email.Trim(), input.Password, false, true);
             return result.Succeeded ? Results.NoContent() : Results.Unauthorized();
         });
-        api.MapPost("/logout", async (SignInManager<LocalUser> signIn) =>
+        _ = api.MapPost("/logout", async (SignInManager<LocalUser> signIn) =>
         {
             await signIn.SignOutAsync();
             return Results.NoContent();
         }).RequireAuthorization();
 
-        api.MapPost("/invitations", async (InvitationRequest input, Invitations invitations,
+        _ = api.MapPost("/invitations", async (InvitationRequest input, Invitations invitations,
             UserManager<LocalUser> users, CancellationToken cancellationToken) =>
         {
             if (input.Email is not { Length: > 0 and <= 256 } || !new EmailAddressAttribute().IsValid(input.Email))
@@ -52,18 +55,21 @@ internal static class Accounts
             return Results.NoContent();
         }).RequireAuthorization("Administrator");
 
-        api.MapPost("/register", RegisterAsync);
-        api.AddEndpointFilter(async (context, next) =>
+        _ = api.MapPost("/register", registerAsync);
+        _ = api.AddEndpointFilter(async (context, next) =>
         {
             var http = context.HttpContext;
             if (HttpMethods.IsPost(http.Request.Method) &&
                 !await http.RequestServices.GetRequiredService<IAntiforgery>().IsRequestValidAsync(http))
+            {
                 return Results.BadRequest();
+            }
+
             return await next(context);
         });
     }
 
-    private static async Task<IResult> RegisterAsync(Registration input, IRegistrationStore store,
+    private static async Task<IResult> registerAsync(Registration input, IRegistrationStore store,
         LocalIdentityDbContext identity, UserManager<LocalUser> users, CancellationToken cancellationToken)
     {
         if (input.Token is not { Length: 64 } || input.Password is not { Length: >= 12 and <= 256 })
@@ -81,7 +87,9 @@ internal static class Accounts
             return Results.BadRequest();
         if (invitation.IsAdministrator &&
             !(await users.AddClaimAsync(user, new Claim("shoparoon:administrator", "true"))).Succeeded)
+        {
             return Results.BadRequest();
+        }
 
         await transaction.CommitAsync(cancellationToken);
         return Results.NoContent();

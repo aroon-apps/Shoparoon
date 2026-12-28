@@ -1,11 +1,11 @@
-using System.Security.Cryptography.X509Certificates;
-using Basilisque.Base.Auth.DataAccess.EntityFramework.Relational;
+﻿using Basilisque.Base.Auth.DataAccess.EntityFramework.Relational;
 using Basilisque.Base.Auth.Server.Extensions;
 using Basilisque.DataAccess.EntityFramework.Base.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Shoparoon.DataAccess.EntityFramework.PostgreSQL;
 using Shoparoon.DataAccess.EntityFramework.Relational;
+using System.Security.Cryptography.X509Certificates;
 
 namespace Shoparoon.Server;
 
@@ -20,7 +20,7 @@ internal static class Program
             configuration.GetConnectionString("shoparoon") ?? throw new InvalidOperationException("Missing shoparoon connection string.");
 
         builder.Services.AddShoparoonPostgreSql();
-        builder.Services.AddBaseAuthServer(options =>
+        _ = builder.Services.AddBaseAuthServer(options =>
         {
             options.Issuer = new Uri(configuration["Shoparoon:Origin"]!);
             options.Audience = "shoparoon";
@@ -29,14 +29,14 @@ internal static class Program
         {
             if (builder.Environment.IsDevelopment())
             {
-                options.AddEphemeralSigningKey().AddEphemeralEncryptionKey();
+                _ = options.AddEphemeralSigningKey().AddEphemeralEncryptionKey();
                 return;
             }
 
-            options.AddSigningCertificate(LoadCertificate("Signing"));
-            options.AddEncryptionCertificate(LoadCertificate("Encryption"));
+            _ = options.AddSigningCertificate(loadCertificate(configuration, "Signing"));
+            _ = options.AddEncryptionCertificate(loadCertificate(configuration, "Encryption"));
         });
-        builder.Services.AddBaseAuthLocalUsers(options =>
+        _ = builder.Services.AddBaseAuthLocalUsers(options =>
         {
             options.SignIn.RequireConfirmedEmail = true;
             options.Password.RequiredLength = 12;
@@ -46,10 +46,10 @@ internal static class Program
             options.Password.RequireDigit = false;
         }).AddBaseAuthRelationalUserStore();
 
-        builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme);
-        builder.Services.AddAuthorizationBuilder().AddPolicy("Administrator", policy =>
+        _ = builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme);
+        _ = builder.Services.AddAuthorizationBuilder().AddPolicy("Administrator", policy =>
             policy.RequireAuthenticatedUser().RequireClaim("shoparoon:administrator", "true"));
-        builder.Services.ConfigureApplicationCookie(options =>
+        _ = builder.Services.ConfigureApplicationCookie(options =>
         {
             options.Cookie.Name = "__Host-Shoparoon";
             options.Cookie.Path = "/";
@@ -60,25 +60,25 @@ internal static class Program
                 return Task.CompletedTask;
             };
         });
-        builder.Services.AddAntiforgery(options => options.HeaderName = "X-XSRF-TOKEN");
-        builder.Services.AddScoped<Invitations>();
-        builder.Services.AddLocalization();
-        builder.Services.AddHealthChecks();
+        _ = builder.Services.AddAntiforgery(options => options.HeaderName = "X-XSRF-TOKEN");
+        _ = builder.Services.AddScoped<Invitations>();
+        _ = builder.Services.AddLocalization();
+        _ = builder.Services.AddHealthChecks();
 
         var app = builder.Build();
-        app.UseRequestLocalization(options => options.SetDefaultCulture("en")
+        _ = app.UseRequestLocalization(options => options.SetDefaultCulture("en")
             .AddSupportedCultures("en", "de").AddSupportedUICultures("en", "de"));
-        app.UseStaticFiles();
-        app.UseAuthentication();
-        app.UseAuthorization();
-        app.MapHealthChecks("/health");
+        _ = app.UseStaticFiles();
+        _ = app.UseAuthentication();
+        _ = app.UseAuthorization();
+        _ = app.MapHealthChecks("/health");
         app.MapAccounts();
 
         var web = Path.Combine(app.Environment.ContentRootPath, "wwwroot");
-        app.MapGet("/", () => Results.Redirect(
+        _ = app.MapGet("/", () => Results.Redirect(
             System.Globalization.CultureInfo.CurrentUICulture.Name == "de" ? "/de/" : "/en/"));
         foreach (var language in new[] { "en", "de" })
-            app.MapGet($"/{language}/", () => Results.File(Path.Combine(web, language, "index.html"), "text/html"));
+            _ = app.MapGet($"/{language}/", () => Results.File(Path.Combine(web, language, "index.html"), "text/html"));
 
         await using (var scope = app.Services.CreateAsyncScope())
         {
@@ -89,10 +89,12 @@ internal static class Program
             await services.GetRequiredService<Invitations>().InitializeAsync();
         }
         await app.RunAsync();
+    }
 
-        X509Certificate2 LoadCertificate(string purpose) =>
-            X509CertificateLoader.LoadPkcs12FromFile(
-                configuration[$"Auth:{purpose}:Path"] ?? throw new InvalidOperationException($"Missing {purpose} certificate."),
-                configuration[$"Auth:{purpose}:Password"]);
+    private static X509Certificate2 loadCertificate(ConfigurationManager configuration, string purpose)
+    {
+        return X509CertificateLoader.LoadPkcs12FromFile(
+            configuration[$"Auth:{purpose}:Path"] ?? throw new InvalidOperationException($"Missing {purpose} certificate."),
+            configuration[$"Auth:{purpose}:Password"]);
     }
 }

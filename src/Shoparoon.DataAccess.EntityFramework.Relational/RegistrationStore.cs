@@ -1,4 +1,4 @@
-using Basilisque.Base.Auth.DataAccess.EntityFramework.Relational.Model;
+﻿using Basilisque.Base.Auth.DataAccess.EntityFramework.Relational.Model;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Shoparoon.Core;
@@ -6,32 +6,44 @@ using Shoparoon.DataAccess.EntityFramework.Base;
 
 namespace Shoparoon.DataAccess.EntityFramework.Relational;
 
-public sealed class RegistrationStore(ShoparoonDbContext database, LocalIdentityDbContext identity)
-    : IRegistrationStore
+public sealed class RegistrationStore : IRegistrationStore
 {
-    public Task<RegistrationInvitation?> FindAsync(string tokenHash, CancellationToken cancellationToken) =>
-        database.Invitations.AsNoTracking().SingleOrDefaultAsync(
+    private readonly ShoparoonDbContext _database;
+    private readonly LocalIdentityDbContext _identity;
+
+    public RegistrationStore(ShoparoonDbContext database, LocalIdentityDbContext identity)
+    {
+        _database = database;
+        _identity = identity;
+    }
+
+    public Task<RegistrationInvitation?> FindAsync(string tokenHash, CancellationToken cancellationToken)
+    {
+        return _database.Invitations.AsNoTracking().SingleOrDefaultAsync(
             x => x.TokenHash == tokenHash && x.AcceptedBy == null && x.ExpiresAt > DateTimeOffset.UtcNow,
             cancellationToken);
+    }
 
-    public Task<RegistrationInvitation?> GetAdministratorAsync(CancellationToken cancellationToken) =>
-        database.Invitations.SingleOrDefaultAsync(x => x.IsAdministrator, cancellationToken);
+    public Task<RegistrationInvitation?> GetAdministratorAsync(CancellationToken cancellationToken)
+    {
+        return _database.Invitations.SingleOrDefaultAsync(x => x.IsAdministrator, cancellationToken);
+    }
 
     public async Task SaveAsync(RegistrationInvitation invitation, CancellationToken cancellationToken)
     {
-        if (database.Entry(invitation).State == EntityState.Detached)
-            database.Invitations.Add(invitation);
-        await database.SaveChangesAsync(cancellationToken);
+        if (_database.Entry(invitation).State == EntityState.Detached)
+            _ = _database.Invitations.Add(invitation);
+        _ = await _database.SaveChangesAsync(cancellationToken);
     }
 
     public async Task<bool> AcceptAsync(string tokenHash, Guid userId, CancellationToken cancellationToken)
     {
         // Account creation and invitation redemption must commit together.
-        var transaction = identity.Database.CurrentTransaction
+        var transaction = _identity.Database.CurrentTransaction
             ?? throw new InvalidOperationException("An account transaction is required.");
-        database.Database.SetDbConnection(identity.Database.GetDbConnection());
-        await database.Database.UseTransactionAsync(transaction.GetDbTransaction(), cancellationToken);
-        var updated = await database.Invitations
+        _database.Database.SetDbConnection(_identity.Database.GetDbConnection());
+        _ = await _database.Database.UseTransactionAsync(transaction.GetDbTransaction(), cancellationToken);
+        var updated = await _database.Invitations
             .Where(x => x.TokenHash == tokenHash && x.AcceptedBy == null && x.ExpiresAt > DateTimeOffset.UtcNow)
             .ExecuteUpdateAsync(setters => setters.SetProperty(x => x.AcceptedBy, userId), cancellationToken);
         return updated == 1;

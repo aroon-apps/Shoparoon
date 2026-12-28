@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore.Infrastructure;
+﻿using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Shoparoon.DataAccess.EntityFramework.Relational;
 
@@ -10,7 +10,7 @@ public sealed class InitialRegistration : Migration
 {
     protected override void Up(MigrationBuilder migrationBuilder)
     {
-        migrationBuilder.CreateTable(
+        _ = migrationBuilder.CreateTable(
             name: "Shoparoon_RegistrationInvitations",
             columns: table => new
             {
@@ -23,12 +23,14 @@ public sealed class InitialRegistration : Migration
             },
             constraints: table => table.PrimaryKey("PK_Shoparoon_RegistrationInvitations", x => x.Id));
 
-        migrationBuilder.CreateIndex("IX_Shoparoon_RegistrationInvitations_TokenHash",
+        _ = migrationBuilder.CreateIndex("IX_Shoparoon_RegistrationInvitations_TokenHash",
             "Shoparoon_RegistrationInvitations", "TokenHash", unique: true);
-        migrationBuilder.CreateIndex("IX_Shoparoon_RegistrationInvitations_Administrator",
+        _ = migrationBuilder.CreateIndex("IX_Shoparoon_RegistrationInvitations_Administrator",
             "Shoparoon_RegistrationInvitations", "IsAdministrator", unique: true, filter: "\"IsAdministrator\"");
     }
 
-    protected override void Down(MigrationBuilder migrationBuilder) =>
-        migrationBuilder.DropTable("Shoparoon_RegistrationInvitations");
+    protected override void Down(MigrationBuilder migrationBuilder)
+    {
+        _ = migrationBuilder.DropTable("Shoparoon_RegistrationInvitations");
+    }
 }

@@ -1,4 +1,4 @@
-namespace Shoparoon.Core;
+﻿namespace Shoparoon.Core;
 
 public sealed class RegistrationInvitation
 {
