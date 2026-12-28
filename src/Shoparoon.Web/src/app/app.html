@@ -1,0 +1,60 @@
+<main>
+  <header>
+    <h1>Shoparoon</h1>
+    <nav aria-label="Language" i18n-aria-label="@@language">
+      <a lang="en" [href]="'/en/' + (token ? '#invite=' + token : '')">English</a>
+      <a lang="de" [href]="'/de/' + (token ? '#invite=' + token : '')">Deutsch</a>
+    </nav>
+  </header>
+  <mat-card appearance="outlined">
+    <mat-card-content>
+      @if (account(); as current) {
+        @if (current.email) {
+          <h2 i18n="@@signedIn">Signed in</h2>
+          <p>{{ current.email }}</p>
+          @if (current.administrator) {
+            <form (ngSubmit)="submit('invitations')">
+              <h3 i18n="@@invite">Invite a user</h3>
+              <mat-form-field>
+                <mat-label i18n="@@email">Email address</mat-label>
+                <input matInput type="email" name="email" [(ngModel)]="email" required maxlength="256" />
+              </mat-form-field>
+              <button mat-flat-button [disabled]="busy()" i18n="@@send">Send invitation</button>
+            </form>
+          }
+          <button mat-button [disabled]="busy()" (click)="submit('logout')" i18n="@@logout">Sign out</button>
+        } @else {
+          <form (ngSubmit)="submit(token ? 'register' : 'login')">
+            @if (token) {
+              <h2 i18n="@@register">Create your account</h2>
+            } @else {
+              <h2 i18n="@@login">Sign in</h2>
+              <mat-form-field>
+                <mat-label i18n="@@email">Email address</mat-label>
+                <input matInput type="email" name="email" autocomplete="username" [(ngModel)]="email" required />
+              </mat-form-field>
+            }
+            <mat-form-field>
+              <mat-label i18n="@@password">Password</mat-label>
+              <input matInput type="password" name="password" [(ngModel)]="password" required
+                [autocomplete]="token ? 'new-password' : 'current-password'" maxlength="256" />
+              @if (token) {
+                <mat-hint i18n="@@minimum">At least 12 characters</mat-hint>
+              }
+            </mat-form-field>
+            <button mat-flat-button [disabled]="busy() || (!!token && password.length < 12)">
+              @if (token) {
+                <span i18n="@@create">Create account</span>
+              } @else {
+                <span i18n="@@login">Sign in</span>
+              }
+            </button>
+          </form>
+        }
+      }
+      @if (message()) {
+        <p role="status">{{ message() }}</p>
+      }
+    </mat-card-content>
+  </mat-card>
+</main>

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Shoparoon.DataAccess.EntityFramework.Relational/Shoparoon.DataAccess.EntityFramework.Relational.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Basilisque.DataAccess.EntityFramework.PostgreSQL" />
+    <PackageReference Include="Basilisque.Base.Auth.DataAccess.EntityFramework.PostgreSQL" />
+  </ItemGroup>
+</Project>

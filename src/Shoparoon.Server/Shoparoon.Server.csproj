@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../Shoparoon.DataAccess.EntityFramework.PostgreSQL/Shoparoon.DataAccess.EntityFramework.PostgreSQL.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Basilisque.Base.Auth.Server" />
+    <PackageReference Include="MailKit" />
+  </ItemGroup>
+  <PropertyGroup>
+    <WebProject>$(MSBuildProjectDirectory)/../Shoparoon.Web</WebProject>
+  </PropertyGroup>
+  <Target Name="BuildWeb" BeforeTargets="PrepareForBuild" Condition="'$(DesignTimeBuild)' != 'true'">
+    <Exec WorkingDirectory="$(WebProject)" Command="npm ci --no-audit --no-fund" Condition="!Exists('$(WebProject)/node_modules/.package-lock.json')" />
+    <Exec WorkingDirectory="$(WebProject)" Command="npm run build" />
+    <ItemGroup>
+      <WebAssets Include="$(WebProject)/dist/shoparoon-web/browser/**/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(WebAssets)" DestinationFiles="@(WebAssets->'wwwroot/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

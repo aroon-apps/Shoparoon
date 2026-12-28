@@ -1,0 +1,35 @@
+main {
+  width: min(26rem, calc(100% - 2rem));
+  margin: clamp(2rem, 12vh, 8rem) auto;
+}
+
+header, nav {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+h1 {
+  color: var(--mat-sys-primary);
+  font-size: 1.65rem;
+}
+
+a {
+  color: var(--mat-sys-primary);
+}
+
+mat-card-content {
+  padding: 1.5rem;
+}
+
+form {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+p {
+  overflow-wrap: anywhere;
+}

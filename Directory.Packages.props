@@ -1,0 +1,26 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageVersionOverrideEnabled>false</CentralPackageVersionOverrideEnabled>
+    <CentralPackageFloatingVersionsEnabled>false</CentralPackageFloatingVersionsEnabled>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.2" />
+    <PackageVersion Include="Aspire.Hosting.Dotnet" Version="17.0.2" />
+    <PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="17.0.2" />
+    <PackageVersion Include="Basilisque.Base.Auth.DataAccess.EntityFramework.PostgreSQL" Version="1.0.0-preview.26" />
+    <PackageVersion Include="Basilisque.Base.Auth.DataAccess.EntityFramework.Relational" Version="1.0.0-preview.26" />
+    <PackageVersion Include="Basilisque.Base.Auth.Server" Version="1.0.0-preview.26" />
+    <PackageVersion Include="Basilisque.CommonBuild" Version="2.0.0" />
+    <PackageVersion Include="Basilisque.DataAccess.EntityFramework.Base" Version="1.0.0-preview.49" />
+    <PackageVersion Include="Basilisque.DataAccess.EntityFramework.PostgreSQL" Version="1.0.0-preview.49" />
+    <PackageVersion Include="Basilisque.DataAccess.EntityFramework.Relational" Version="1.0.0-preview.49" />
+    <PackageVersion Include="GitVersion.MsBuild" Version="7.0.2" />
+    <PackageVersion Include="MailKit" Version="5.2.1" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Basilisque.CommonBuild" PrivateAssets="all" />
+    <PackageReference Include="GitVersion.MsBuild" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+  </ItemGroup>
+</Project>

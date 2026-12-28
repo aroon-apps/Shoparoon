@@ -1,0 +1,17 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <BAS_CB_NextVersion>1.0.0</BAS_CB_NextVersion>
+    <BAS_CB_Copyright_BeginYear>2026</BAS_CB_Copyright_BeginYear>
+    <BAS_CB_Set_ImplicitUsings>false</BAS_CB_Set_ImplicitUsings>
+    <BAS_CB_Add_GlobalUsings>false</BAS_CB_Add_GlobalUsings>
+    <BAS_CB_Set_NeutralLanguage>false</BAS_CB_Set_NeutralLanguage>
+    <BAS_CB_Set_GenerateDocumentationFile>false</BAS_CB_Set_GenerateDocumentationFile>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NeutralLanguage>en</NeutralLanguage>
+    <IsPackable>false</IsPackable>
+    <Authors>Alexander Stärk</Authors>
+    <RepositoryUrl>https://github.com/aroon-apps/Shoparoon.git</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/aroon-apps/Shoparoon</PackageProjectUrl>
+  </PropertyGroup>
+</Project>

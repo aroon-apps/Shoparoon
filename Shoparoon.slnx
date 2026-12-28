@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Shoparoon.AppHost/Shoparoon.AppHost.csproj" />
+    <Project Path="src/Shoparoon.Core/Shoparoon.Core.csproj" />
+    <Project Path="src/Shoparoon.DataAccess.EntityFramework.Base/Shoparoon.DataAccess.EntityFramework.Base.csproj" />
+    <Project Path="src/Shoparoon.DataAccess.EntityFramework.PostgreSQL/Shoparoon.DataAccess.EntityFramework.PostgreSQL.csproj" />
+    <Project Path="src/Shoparoon.DataAccess.EntityFramework.Relational/Shoparoon.DataAccess.EntityFramework.Relational.csproj" />
+    <Project Path="src/Shoparoon.Server/Shoparoon.Server.csproj" />
+  </Folder>
+</Solution>

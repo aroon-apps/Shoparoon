@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Shoparoon.Core/Shoparoon.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Basilisque.DataAccess.EntityFramework.Base" />
+  </ItemGroup>
+</Project>
