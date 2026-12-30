@@ -26,7 +26,11 @@ Push changes to the `test` branch to run the frontend tests and build a Docker i
 - Repository reference: `refs/heads/deploy-test`
 - Compose path: `compose.yaml`
 
-On versions offering GitOps polling, choose a one-minute interval. On Portainer CE 2.45.6, enable **Create a Webhook** in the Git repository settings. If the webhook is reachable over HTTPS from GitHub Actions, add its URL as the repository Actions secret `PORTAINER_GITOPS_WEBHOOK`. The workflow sends a POST after publishing the deployment commit. For polling, leave the secret unset. Each build has a unique image tag, so forced image pulls and redeployment are unnecessary.
+On Portainer CE 2.45.4, enable **Create a Webhook** in the Git repository settings. Use the internal URL of the Git stack webhook. Each build has a unique image tag, so forced image pulls and redeployment are unnecessary.
+
+After creating the stack, copy the `deploy/portainer` directory to the Ubuntu server. With Git and curl installed, run `sudo bash deploy/portainer/install.sh` from the repository root and enter the webhook URL when prompted. The URL must be reachable from the host, using a trusted certificate for HTTPS. If Portainer is accessible only through a Docker network, use a host-accessible internal address. The installer stores the URL locally as a protected systemd credential. The timer checks the public deployment branch once a minute and calls Portainer only when the commit changes. A failed request is retried on the next run.
+
+Check the timer using `systemctl list-timers shoparoon-test.timer` and inspect the last run using `sudo journalctl -u shoparoon-test.service -n 20`. Disable polling with `sudo systemctl disable --now shoparoon-test.timer`.
 
 Configure GHCR access in Portainer if the package is private. Set the following stack environment variables in Portainer. Keep credentials outside Git.
 

@@ -1,0 +1,17 @@
+[Unit]
+Description=Check the Shoparoon test deployment branch and notify Portainer
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+StateDirectory=shoparoon-test
+LoadCredential=webhook:/etc/shoparoon-test/webhook
+Environment=GIT_TERMINAL_PROMPT=0
+ExecStart=/usr/bin/bash /usr/local/lib/shoparoon-test/refresh.sh
+TimeoutStartSec=150
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes

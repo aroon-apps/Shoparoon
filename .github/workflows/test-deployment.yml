@@ -55,11 +55,3 @@ jobs:
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Deploy test image $GITHUB_SHA"
           git push origin HEAD:refs/heads/deploy-test
-      - name: Notify Portainer when a GitOps webhook is configured
-        env:
-          PORTAINER_GITOPS_WEBHOOK: ${{ secrets.PORTAINER_GITOPS_WEBHOOK }}
-        run: |
-          set -euo pipefail
-          if [[ -z "$PORTAINER_GITOPS_WEBHOOK" ]]; then exit 0; fi
-          curl --proto '=https' --fail --silent --show-error --max-time 120 \
-            --request POST --output /dev/null "$PORTAINER_GITOPS_WEBHOOK"
