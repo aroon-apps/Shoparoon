@@ -1,5 +1,23 @@
 @use '@angular/material' as mat;
 
+@font-face {
+  font-family: 'Material Symbols Outlined';
+  src: url('./material-symbols-outlined.ttf') format('truetype');
+  font-display: block;
+}
+
+.material-symbol {
+  font: 20px/1 'Material Symbols Outlined';
+  font-feature-settings: 'liga';
+  letter-spacing: normal;
+  white-space: nowrap;
+  direction: ltr;
+  text-transform: none;
+  width: 20px;
+  height: 20px;
+  overflow: hidden;
+}
+
 html {
   color-scheme: light dark;
   @include mat.theme((
@@ -14,4 +32,25 @@ body {
   background: var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-large);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--mat-sys-primary);
+  outline-offset: 2px;
 }

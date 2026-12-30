@@ -8,4 +8,8 @@
   <data name="InvitationBody" xml:space="preserve"><value>Richte dein Shoparoon-Konto über diesen Link ein. Er ist 24 Stunden gültig.
 
 {0}</value></data>
+  <data name="ListSubject" xml:space="preserve"><value>Einladung zu einer Einkaufsliste auf Shoparoon</value></data>
+  <data name="ListBody" xml:space="preserve"><value>Melde dich mit der eingeladenen E-Mail-Adresse an, um „{0}“ beizutreten. Der Link ist 24 Stunden gültig.
+
+{1}</value></data>
 </root>

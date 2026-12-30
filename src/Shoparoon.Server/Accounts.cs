@@ -22,6 +22,7 @@ internal static class Accounts
             return Results.Ok(new
             {
                 email = context.User.Identity?.Name,
+                userId = context.User.FindFirstValue(ClaimTypes.NameIdentifier),
                 administrator = context.User.HasClaim("shoparoon:administrator", "true")
             });
         });

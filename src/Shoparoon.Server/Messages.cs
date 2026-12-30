@@ -8,4 +8,6 @@ internal static class Messages
 
     internal static string InvitationSubject => _resources.GetString(nameof(InvitationSubject))!;
     internal static string InvitationBody => _resources.GetString(nameof(InvitationBody))!;
+    internal static string ListSubject => _resources.GetString(nameof(ListSubject))!;
+    internal static string ListBody => _resources.GetString(nameof(ListBody))!;
 }

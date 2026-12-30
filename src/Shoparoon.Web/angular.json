@@ -28,6 +28,7 @@
             "browser": "src/main.ts",
             "polyfills": ["@angular/localize/init"],
             "localize": true,
+            "serviceWorker": "ngsw-config.json",
             "i18nMissingTranslation": "error",
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",

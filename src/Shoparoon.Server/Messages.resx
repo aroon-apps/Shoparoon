@@ -8,4 +8,8 @@
   <data name="InvitationBody" xml:space="preserve"><value>Set up your Shoparoon account using this link. It expires in 24 hours.
 
 {0}</value></data>
+  <data name="ListSubject" xml:space="preserve"><value>Join a shopping list on Shoparoon</value></data>
+  <data name="ListBody" xml:space="preserve"><value>Sign in with the invited email address to join “{0}”. The link expires in 24 hours.
+
+{1}</value></data>
 </root>

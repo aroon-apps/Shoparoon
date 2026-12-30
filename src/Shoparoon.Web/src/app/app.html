@@ -1,9 +1,13 @@
+@if (account()?.userId && !profile()) {
+  <shopping-page [account]="account()!" [invitation]="listToken" (profile)="profile.set(true)"
+    (invitationHandled)="listToken = null" />
+} @else {
 <main>
   <header>
     <h1>Shoparoon</h1>
     <nav aria-label="Language" i18n-aria-label="@@language">
-      <a lang="en" [href]="'/en/' + (token ? '#invite=' + token : '')">English</a>
-      <a lang="de" [href]="'/de/' + (token ? '#invite=' + token : '')">Deutsch</a>
+      <a lang="en" [href]="'/en/' + (token ? '#invite=' + token : listToken ? '#list=' + listToken : '')">English</a>
+      <a lang="de" [href]="'/de/' + (token ? '#invite=' + token : listToken ? '#list=' + listToken : '')">Deutsch</a>
     </nav>
   </header>
   <mat-card appearance="outlined">
@@ -12,6 +16,9 @@
         @if (current.email) {
           <h2 i18n="@@signedIn">Signed in</h2>
           <p>{{ current.email }}</p>
+          @if (current.userId) {
+            <button mat-button (click)="profile.set(false)" i18n="@@backLists">Back to lists</button>
+          }
           @if (current.administrator) {
             <form (ngSubmit)="submit('invitations')">
               <h3 i18n="@@invite">Invite a user</h3>
@@ -58,3 +65,4 @@
     </mat-card-content>
   </mat-card>
 </main>
+}

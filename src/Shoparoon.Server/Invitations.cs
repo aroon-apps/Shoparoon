@@ -55,18 +55,30 @@ internal sealed class Invitations
         invitation.ExpiresAt = DateTimeOffset.UtcNow.AddHours(24);
         await _store.SaveAsync(invitation, cancellationToken);
 
+        await sendEmailAsync(email, Messages.InvitationSubject, string.Format(Messages.InvitationBody, invitationLink("invite", token)), cancellationToken);
+    }
+
+    internal Task SendListInvitationAsync(string email, string name, string token, CancellationToken cancellationToken)
+    {
+        return sendEmailAsync(email, Messages.ListSubject, string.Format(Messages.ListBody, name, invitationLink("list", token)), cancellationToken);
+    }
+
+    private Uri invitationLink(string kind, string token)
+    {
         var origin = new Uri(_configuration["Shoparoon:Origin"] ?? throw new InvalidOperationException("Missing public origin."));
         if (origin.Scheme != Uri.UriSchemeHttps)
             throw new InvalidOperationException("The public origin must use HTTPS.");
 
+        return new Uri(origin, "/#" + kind + "=" + token);
+    }
+
+    private async Task sendEmailAsync(string email, string subject, string body, CancellationToken cancellationToken)
+    {
         var message = new MimeMessage();
         message.From.Add(MailboxAddress.Parse(_configuration["Mail:From"] ?? "Shoparoon <no-reply@shoparoon.test>"));
         message.To.Add(new MailboxAddress("", email));
-        message.Subject = Messages.InvitationSubject;
-        message.Body = new TextPart("plain")
-        {
-            Text = string.Format(Messages.InvitationBody, new Uri(origin, "/#invite=" + token))
-        };
+        message.Subject = subject;
+        message.Body = new TextPart("plain") { Text = body };
 
         using var client = new SmtpClient();
         var host = _configuration["Mail:Host"] ?? throw new InvalidOperationException("Missing SMTP host.");

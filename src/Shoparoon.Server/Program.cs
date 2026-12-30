@@ -73,6 +73,7 @@ internal static class Program
         _ = app.UseAuthorization();
         _ = app.MapHealthChecks("/health");
         app.MapAccounts();
+        app.MapShoppingLists();
 
         var web = Path.Combine(app.Environment.ContentRootPath, "wwwroot");
         _ = app.MapGet("/", () => Results.Redirect(

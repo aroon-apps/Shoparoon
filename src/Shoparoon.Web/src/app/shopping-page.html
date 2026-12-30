@@ -1,0 +1,317 @@
+<div class="workspace">
+  <aside class="navigation">
+    <div class="brand"><i shopIcon="shopping_basket"></i>Shoparoon</div>
+    <ng-container *ngTemplateOutlet="listMenu"></ng-container>
+    <button class="nav-link account" (click)="showProfile()"><i shopIcon="person"></i>{{account().email}}</button>
+  </aside>
+
+  <main>
+    @if (store.expired()) {
+      <p role="alert" i18n="@@expiredSession">Session expired. Sign in again to sync your changes.</p>
+      <a href="./" i18n="@@login">Sign in</a>
+    }
+    @if (store.offline() || store.pending()) {
+      <div class="sync" role="status">
+        <i shopIcon="cloud_off"></i>
+        @if (store.offline()) { <span i18n="@@offline">Offline</span> }
+        @if (store.pending()) { <span i18n="@@pending">{{store.pending()}} pending changes</span> }
+      </div>
+    }
+    @if (store.error()) {
+      <div role="alert" class="alert">{{store.error()}}<button mat-button (click)="store.error.set('')" i18n="@@close">Close</button></div>
+    }
+    @if (error() && !panel()) { <p role="alert">{{error()}}</p> }
+
+    @if (store.expired()) {
+      <p class="muted">{{account().email}}</p>
+    } @else if (!ready() && !active()) {
+      <p i18n="@@loading">Loading lists…</p>
+    } @else if (active(); as list) {
+      @if (selection().length) {
+        <header>
+          <button class="icon" (click)="selection.set([])" aria-label="End selection" i18n-aria-label="@@endSelection"><i shopIcon="close"></i></button>
+          <h1 i18n="@@selected">{{selection().length}} selected</h1>
+          <button mat-button (click)="selection.set(open().map(i => i.id))" i18n="@@all">All</button>
+        </header>
+        <div class="actions">
+          <button mat-button (click)="show('move')" i18n="@@move">Move</button>
+          <button mat-button (click)="show('copy')" i18n="@@copy">Copy</button>
+          <button mat-button (click)="status(selected,'done')" i18n="@@checkOff">Check off</button>
+          <button mat-button (click)="remove(selected)" i18n="@@delete">Delete</button>
+        </div>
+        <ng-container *ngTemplateOutlet="openRows"></ng-container>
+      } @else {
+        <header>
+          <h1 class="desktop">{{list.name}}</h1>
+          <button class="mobile title" (click)="show('lists')">{{list.name}} <i shopIcon="expand_more"></i></button>
+          @if (list.owner) {
+            <button class="icon" (click)="show('share')" aria-label="Share list" i18n-aria-label="@@share">
+              <i shopIcon="group"></i>
+            </button>
+          }
+          <button class="icon" (click)="show('settings')" aria-label="List settings" i18n-aria-label="@@settings"><i shopIcon="more_vert"></i></button>
+        </header>
+        <mat-tab-group [selectedIndex]="tab" (selectedIndexChange)="tab = $event" animationDuration="0ms" mat-stretch-tabs>
+          <mat-tab>
+            <ng-template mat-tab-label><span i18n="@@open">Open</span><span class="count">{{open().length}}</span></ng-template>
+            <ng-container *ngTemplateOutlet="openRows"></ng-container>
+            @if (list.editable) {
+              <div class="compact-only">
+                <button class="nav-link" (click)="showRecent = !showRecent" [attr.aria-expanded]="showRecent">
+                  <i shopIcon="history"></i><span i18n="@@frequent">Frequently bought</span>
+                  <i [shopIcon]="showRecent ? 'expand_less' : 'expand_more'"></i>
+                </button>
+                @if (showRecent) { <ng-container *ngTemplateOutlet="suggestionsList"></ng-container> }
+              </div>
+            }
+          </mat-tab>
+          <mat-tab>
+            <ng-template mat-tab-label><span i18n="@@otherTab">Saved &amp; bought</span><span class="count">{{next().length + done().length}}</span></ng-template>
+            @if (next().length) {
+              <h2 class="next"><i shopIcon="event_upcoming"></i><span i18n="@@next">Next time</span> ({{next().length}})</h2>
+              @for (item of next(); track item.id) {
+                <ng-container *ngTemplateOutlet="row; context: {$implicit:item}"></ng-container>
+              }
+            }
+            @if (done().length) {
+              <h2><i shopIcon="done_all"></i><span i18n="@@bought">Bought</span> ({{done().length}})</h2>
+              @for (item of done(); track item.id) {
+                <ng-container *ngTemplateOutlet="row; context: {$implicit:item}"></ng-container>
+              }
+            }
+            @if (!next().length && !done().length) {
+              <p class="empty" i18n="@@emptyOther">No items saved for next time or bought yet.</p>
+            }
+          </mat-tab>
+        </mat-tab-group>
+        @if (tab === 1) {
+          <div class="footer">
+            <button mat-button (click)="show('history')" i18n="@@history">History</button>
+            @if (list.editable) {
+              <button mat-flat-button (click)="show('finish')" [disabled]="!done().length && !next().length" i18n="@@finish">Finish shopping</button>
+            }
+          </div>
+        }
+        @if (list.editable && tab === 0) {
+          <div class="quick">
+            @for (item of suggestions(); track item.id) {
+              <button class="nav-link" (click)="add(item)"><i [shopIcon]="product(item.name)"></i>{{item.name}}<small>{{item.amount}}</small></button>
+            }
+            <form (ngSubmit)="add()" class="entry">
+              <input name="article" [ngModel]="query()" (ngModelChange)="query.set($event)" autocomplete="off" maxlength="100"
+                aria-label="Add item" i18n-aria-label="@@add" placeholder="Item or quantity" i18n-placeholder="@@entry" required>
+              <button mat-icon-button type="submit" class="primary" aria-label="Add item" i18n-aria-label="@@add"><i shopIcon="add"></i></button>
+            </form>
+          </div>
+        }
+      }
+    } @else {
+      <header>
+        <h1>Shoparoon</h1>
+        <button class="icon" (click)="showProfile()" aria-label="Account" i18n-aria-label="@@account"><i shopIcon="person"></i></button>
+      </header>
+      <div class="empty">
+        <button mat-flat-button (click)="show('new')" i18n="@@newList">New list</button>
+        <button mat-button (click)="show('archive')" i18n="@@archive">Archive</button>
+      </div>
+    }
+    @if (notice()) {
+      <div class="snack" role="status">{{notice()}}
+        @if (undo(); as command) {
+          <button mat-button (click)="save(command)" i18n="@@undo">Undo</button>
+        }
+      </div>
+    }
+  </main>
+
+  @if (active()?.editable) {
+    <aside class="suggestions">
+      <h2 i18n="@@frequent">Frequently bought</h2>
+      <ng-container *ngTemplateOutlet="suggestionsList"></ng-container>
+    </aside>
+  }
+</div>
+
+<ng-template #listMenu>
+  <nav>
+    @for (list of lists(); track list.id) {
+      <button class="nav-link" [class.active]="list.id === active()?.id" (click)="select(list.id)">
+        <i [shopIcon]="pinned().includes(list.id) ? 'push_pin' : 'list'"></i><span>{{list.name}}</span><small>{{count(list)}}</small>
+      </button>
+    }
+    <button class="nav-link add-list" (click)="show('new')"><i shopIcon="add"></i><span i18n="@@newList">New list</span></button>
+    <button class="nav-link" (click)="show('archive')"><i shopIcon="archive"></i><span i18n="@@archive">Archive</span></button>
+  </nav>
+</ng-template>
+
+<ng-template #openRows>
+  @for (group of groups(); track group.name) {
+    @if (group.name) { <h2 class="category">{{group.name}}</h2> }
+    @for (item of group.items; track item.id) {
+      <ng-container *ngTemplateOutlet="row; context: {$implicit:item}"></ng-container>
+    }
+  } @empty {
+    <p class="empty" i18n="@@emptyOpen">No open items</p>
+  }
+</ng-template>
+
+<ng-template #row let-item>
+  <div class="row" [class.next]="item.status === 'next'" [class.done]="item.status === 'done'" [class.selected]="selection().includes(item.id)">
+    <div class="under left"><i shopIcon="event_upcoming"></i><span i18n="@@next">Next time</span></div>
+    <div class="under right"><i shopIcon="arrow_forward"></i><span i18n="@@move">Move</span></div>
+    <button class="item" itemGesture [disabled]="!active().editable"
+      (tap)="toggle(item)" (hold)="hold(item)" (swipe)="swipe(item,$event)"
+      [attr.aria-pressed]="selection().length ? selection().includes(item.id) : null">
+      @if (selection().length) {
+        <i [shopIcon]="selection().includes(item.id) ? 'check_box' : 'check_box_outline_blank'"></i>
+      } @else {
+        <span class="food" [attr.data-category]="item.category"><i [shopIcon]="product(item.name)"></i></span>
+      }
+      <span class="description"><strong>{{item.name}}</strong>@if (item.note) {<small>{{item.note}}</small>}</span>
+      <span class="amount">{{item.amount}}</span>
+    </button>
+    @if (!selection().length && active().editable) {
+      <button class="icon more" (click)="show('edit',item)" aria-label="Edit item" i18n-aria-label="@@edit"><i shopIcon="more_horiz"></i></button>
+    }
+  </div>
+</ng-template>
+
+<ng-template #suggestionsList>
+  @for (item of recent(); track item.id) {
+    <button class="nav-link" (click)="add(item)">
+      <span class="food" [attr.data-category]="item.category"><i [shopIcon]="product(item.name)"></i></span>
+      <span>{{item.name}}<small>{{item.amount}}</small></span><i shopIcon="add"></i>
+    </button>
+  } @empty {
+    <p class="muted" i18n="@@emptyRecent">Items from finished shopping trips appear here.</p>
+  }
+</ng-template>
+
+<dialog #dialog (cancel)="close()" aria-labelledby="dialog-heading">
+  <div class="sheet">
+    <header>
+      <h2 id="dialog-heading">
+        @switch (panel()) {
+          @case ('lists') { <span i18n="@@lists">My lists</span> }
+          @case ('new') { <span i18n="@@newList">New list</span> }
+          @case ('edit') { <span i18n="@@edit">Edit item</span> }
+          @case ('settings') { <span i18n="@@settings">List settings</span> }
+          @case ('share') { <span i18n="@@share">Share list</span> }
+          @case ('move') { <span i18n="@@moveTo">Move to</span> }
+          @case ('copy') { <span i18n="@@copyTo">Copy to</span> }
+          @case ('archive') { <span i18n="@@archive">Archive</span> }
+          @case ('history') { <span i18n="@@history">History</span> }
+          @case ('finish') { <span i18n="@@finish">Finish shopping</span> }
+          @case ('invite') { <span i18n="@@join">Join a list</span> }
+          @case ('logout') { <span i18n="@@logout">Sign out</span> }
+        }
+      </h2>
+      <button class="icon" (click)="close()" aria-label="Close" i18n-aria-label="@@close"><i shopIcon="close"></i></button>
+    </header>
+    @if (error()) { <p role="alert">{{error()}}</p> }
+    @switch (panel()) {
+      @case ('lists') {
+        <ng-container *ngTemplateOutlet="listMenu"></ng-container>
+        <button class="nav-link" (click)="showProfile()"><i shopIcon="person"></i><span i18n="@@account">Account</span></button>
+      }
+      @case ('new') {
+        <form (ngSubmit)="create()">
+          <label><span i18n="@@listName">List name</span><input name="name" [(ngModel)]="name" required maxlength="80"></label>
+          <button mat-flat-button [disabled]="!name.trim()" i18n="@@createList">Create list</button>
+        </form>
+      }
+      @case ('settings') {
+        <button class="nav-link" (click)="pin()"><i shopIcon="push_pin"></i>
+          @if (pinned().includes(active().id)) { <span i18n="@@unpin">Unpin</span> } @else { <span i18n="@@pin">Pin list</span> }
+        </button>
+        @if (active().owner) {
+          <form (ngSubmit)="settings(active(),false)">
+            <label><span i18n="@@listName">List name</span><input name="name" [(ngModel)]="name" maxlength="80" required></label>
+            <label class="inline"><input name="grouped" type="checkbox" [(ngModel)]="grouped"><span i18n="@@grouped">Group by department</span></label>
+            @if (grouped) {
+              @for (c of order.split(''); track c; let i = $index) {
+                <div class="department"><span>{{categories[+c]}}</span>
+                  <button type="button" class="icon" (click)="reorder(i,-1)" [disabled]="i === 0" aria-label="Move up" i18n-aria-label="@@up"><i shopIcon="arrow_upward"></i></button>
+                  <button type="button" class="icon" (click)="reorder(i,1)" [disabled]="i === 4" aria-label="Move down" i18n-aria-label="@@down"><i shopIcon="arrow_downward"></i></button>
+                </div>
+              }
+            }
+            <button mat-flat-button [disabled]="!name.trim()" i18n="@@save">Save</button>
+            <button type="button" mat-button (click)="settings(active(),true)" i18n="@@archiveList">Archive list</button>
+          </form>
+        }
+        <button class="nav-link" (click)="showProfile()"><i shopIcon="person"></i><span i18n="@@account">Account</span></button>
+      }
+      @case ('archive') {
+        @for (list of store.lists(); track list.id) {
+          @if (list.archived && list.owner) {
+            <button class="nav-link" (click)="settings(list,false)">{{list.name}}<small i18n="@@restore">Restore</small></button>
+          }
+        }
+        @if (!store.lists().some(isArchived)) { <p i18n="@@emptyArchive">No archived lists</p> }
+      }
+      @case ('edit') {
+        <form (ngSubmit)="edit()">
+          <label><span i18n="@@itemName">Item</span><input name="name" [(ngModel)]="draft.name" maxlength="100" required></label>
+          <label><span i18n="@@amount">Quantity and unit</span><input name="amount" [(ngModel)]="draft.amount" maxlength="40"></label>
+          <label><span i18n="@@category">Department</span><select name="category" [(ngModel)]="draft.category">
+            @for (c of categories; track c; let i = $index) { <option [ngValue]="i">{{c}}</option> }
+          </select></label>
+          <label><span i18n="@@note">Note</span><textarea name="note" [(ngModel)]="draft.note" maxlength="250" rows="2"></textarea></label>
+          <button mat-flat-button [disabled]="!draft.name.trim()" i18n="@@save">Save</button>
+        </form>
+        @if (draft.status === 'open') {
+          <button class="nav-link" (click)="status([draft],'next')"><i shopIcon="event_upcoming"></i><span i18n="@@defer">Save for next time</span></button>
+          <button class="nav-link" (click)="show('move',draft)"><i shopIcon="arrow_forward"></i><span i18n="@@move">Move</span></button>
+          <button class="nav-link" (click)="hold(draft); close()"><i shopIcon="check_box"></i><span i18n="@@select">Select items</span></button>
+        }
+        <button class="nav-link" (click)="remove([draft])"><i shopIcon="delete"></i><span i18n="@@delete">Delete</span></button>
+      }
+      @case ('move') { <ng-container *ngTemplateOutlet="destinations"></ng-container> }
+      @case ('copy') { <ng-container *ngTemplateOutlet="destinations"></ng-container> }
+      @case ('finish') {
+        <p i18n="@@finishNote">Bought items go into history. Items saved for next time become open again. Open items stay on the list.</p>
+        <button mat-flat-button (click)="finish()" i18n="@@finish">Finish shopping</button>
+      }
+      @case ('history') {
+        @for (item of history(); track item.id) {
+          <button class="nav-link" (click)="add(item)" [disabled]="!active().editable">
+            <i [shopIcon]="product(item.name)"></i><span>{{item.name}}<small>{{item.amount}}</small></span>
+            @if (active().editable) { <i shopIcon="add"></i> }
+          </button>
+        } @empty { <p i18n="@@emptyHistory">No completed purchases yet.</p> }
+      }
+      @case ('share') {
+        @for (member of active().members; track member.email) {
+          <div class="member">
+            <span>{{member.email}} @if (member.pending) { <small i18n="@@waiting">Pending</small> }</span>
+            <button mat-button [disabled]="busy()" (click)="share(member)">{{member.canEdit ? editLabel : readLabel}}</button>
+            <button class="icon" (click)="share(member,true)" [disabled]="busy()" aria-label="Remove access" i18n-aria-label="@@removeAccess"><i shopIcon="close"></i></button>
+          </div>
+        }
+        <form (ngSubmit)="share()">
+          <label><span i18n="@@email">Email address</span><input name="email" type="email" [(ngModel)]="email" required maxlength="256"></label>
+          <label><span i18n="@@permission">Permission</span><select name="canEdit" [(ngModel)]="canEdit">
+            <option [ngValue]="true">{{editLabel}}</option><option [ngValue]="false">{{readLabel}}</option>
+          </select></label>
+          <button mat-flat-button [disabled]="busy() || !email.trim()" i18n="@@send">Send invitation</button>
+        </form>
+      }
+      @case ('invite') {
+        <p>{{account().email}}</p>
+        <button mat-flat-button (click)="accept()" [disabled]="busy()" i18n="@@accept">Accept invitation</button>
+        <button mat-button (click)="clearInvitation()" i18n="@@cancel">Cancel</button>
+      }
+      @case ('logout') {
+        <p i18n="@@pendingLogout">There are unsynced changes. Reconnect before signing out to keep them.</p>
+        <button mat-button (click)="close()" i18n="@@cancel">Cancel</button>
+      }
+    }
+  </div>
+</dialog>
+
+<ng-template #destinations>
+  @for (list of destinationLists(); track list.id) {
+    <button class="nav-link" (click)="transfer(list.id)"><i shopIcon="list"></i>{{list.name}}</button>
+  } @empty { <p i18n="@@noDestination">No other editable list available.</p> }
+</ng-template>

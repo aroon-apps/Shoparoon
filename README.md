@@ -1,6 +1,16 @@
 # Shoparoon
 
-Shoparoon is the shopping list app in the Aroon suite. The current development build provides invitation-only accounts, administrator setup and an English and German sign-in UI. Shopping lists and offline editing are planned.
+Shoparoon is the shopping list app in the Aroon suite. The development build provides an installable English and German PWA, invitation-only accounts, shared lists and offline editing.
+
+## Shopping
+
+Create a list and enter an item such as `2 l Milk`. Tap a row to check it off. Swipe left to save it for next time or right to choose a destination list. Long-press an open item to select multiple rows. The item menu provides editing and selection without gestures.
+
+The **Open** tab shows the current shopping list. The **Saved & bought** tab groups deferred items above purchased items. Tap a row to return it to Open. Finishing a shopping trip moves purchased items into history, restores deferred items with their details and leaves other open items untouched. Adding an item from history reuses its last quantity and department.
+
+List owners can invite readers or editors by email. The recipient signs in with the invited address and accepts the link. An account invitation from the administrator is required separately for new users. List membership does not grant administrator privileges.
+
+Install the PWA from a supported browser over HTTPS. Open your lists online once before using them offline. The service worker caches the application shell. IndexedDB stores lists and pending changes per account. The application retries pending operations when connectivity returns and refreshes shared lists every 12 seconds while visible. A rejected change shows a warning and refreshes the server state. List pins and the last selected list are stored on the current device.
 
 ## Local development
 
