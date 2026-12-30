@@ -13,6 +13,8 @@ public sealed class ShoparoonDbContext : BaseDbContext<ShoparoonDbContext>
 
     public DbSet<RegistrationInvitation> Invitations => Set<RegistrationInvitation>();
     public DbSet<ShoppingList> Lists => Set<ShoppingList>();
+    public DbSet<CatalogProduct> Catalog => Set<CatalogProduct>();
+    public DbSet<PersonalProduct> PersonalProducts => Set<PersonalProduct>();
     public DbSet<ShoppingItem> Items => Set<ShoppingItem>();
     public DbSet<ListMember> Members => Set<ListMember>();
     public DbSet<AppliedChange> Changes => Set<AppliedChange>();
@@ -35,6 +37,9 @@ public sealed class ShoparoonDbContext : BaseDbContext<ShoparoonDbContext>
         });
         _ = modelBuilder.Entity<ShoppingItem>(entity =>
         {
+            _ = entity.Property(x => x.Icon).HasMaxLength(80);
+            _ = entity.Property(x => x.ProductId).HasMaxLength(80);
+            _ = entity.HasIndex(x => x.CheckedBy);
             _ = entity.ToTable("Shoparoon_Items");
             _ = entity.Property(x => x.Name).HasMaxLength(100);
             _ = entity.Property(x => x.Amount).HasMaxLength(40);
@@ -50,6 +55,21 @@ public sealed class ShoparoonDbContext : BaseDbContext<ShoparoonDbContext>
             _ = entity.Property(x => x.InvitationHash).HasMaxLength(64).IsConcurrencyToken();
             _ = entity.HasIndex(x => x.InvitationHash).IsUnique();
             _ = entity.HasIndex(x => x.UserId);
+        });
+        _ = modelBuilder.Entity<CatalogProduct>(entity =>
+        {
+            _ = entity.ToTable("Shoparoon_Catalog");
+            _ = entity.Property(x => x.Id).HasMaxLength(80);
+            _ = entity.Property(x => x.Icon).HasMaxLength(80);
+        });
+        _ = modelBuilder.Entity<PersonalProduct>(entity =>
+        {
+            _ = entity.ToTable("Shoparoon_PersonalProducts");
+            _ = entity.HasKey(x => new { x.UserId, x.Key });
+            _ = entity.Property(x => x.Key).HasMaxLength(100);
+            _ = entity.Property(x => x.Name).HasMaxLength(100);
+            _ = entity.Property(x => x.Icon).HasMaxLength(80);
+            _ = entity.Property(x => x.ProductId).HasMaxLength(80);
         });
         _ = modelBuilder.Entity<AppliedChange>(entity =>
         {

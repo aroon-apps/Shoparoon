@@ -5,16 +5,18 @@
   <ItemGroup>
     <PackageReference Include="Basilisque.Base.Auth.Server" />
     <PackageReference Include="MailKit" />
+    <EmbeddedResource Include="catalog.json" />
   </ItemGroup>
   <PropertyGroup>
     <WebProject>$(MSBuildProjectDirectory)/../Shoparoon.Web</WebProject>
   </PropertyGroup>
-  <Target Name="BuildWeb" BeforeTargets="PrepareForBuild" Condition="'$(DesignTimeBuild)' != 'true'">
+  <Target Name="BuildWeb" BeforeTargets="PrepareForBuild" Condition="'$(DesignTimeBuild)' != 'true' and '$(BuildWeb)' != 'false'">
     <Exec WorkingDirectory="$(WebProject)" Command="npm ci --no-audit --no-fund" Condition="!Exists('$(WebProject)/node_modules/.package-lock.json')" />
     <Exec WorkingDirectory="$(WebProject)" Command="npm run build" />
     <ItemGroup>
       <WebAssets Include="$(WebProject)/dist/shoparoon-web/browser/**/*" />
     </ItemGroup>
     <Copy SourceFiles="@(WebAssets)" DestinationFiles="@(WebAssets->'wwwroot/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(WebProject)/dist/shoparoon-web/3rdpartylicenses.txt" DestinationFolder="wwwroot" SkipUnchangedFiles="true" />
   </Target>
 </Project>

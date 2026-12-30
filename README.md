@@ -8,9 +8,39 @@ Create a list and enter an item such as `2 l Milk`. Tap a row to check it off. S
 
 The **Open** tab shows the current shopping list. The **Saved & bought** tab groups deferred items above purchased items. Tap a row to return it to Open. Finishing a shopping trip moves purchased items into history, restores deferred items with their details and leaves other open items untouched. Adding an item from history reuses its last quantity and department.
 
+The product catalog starts with 102 entries in English and German. The server seeds missing products from `src/Shoparoon.Server/catalog.json` on startup. Each product has a stable ID, translated names, a department and a local icon. Alternative names are independently selectable. When the same product is already on the list, choose whether to adjust its quantity or add a separate item.
+
+My items combines personal settings with products checked off by the signed-in user and included in a completed shopping trip. The user who finishes a shared trip can be different from the person who checked off the item. Personal suggestions retain the latest amount and omit notes. Open the catalog or My items to customize an icon, category or name. A new name creates an additional entry. Changes to personal defaults apply to future additions.
+
+Product icons include original artwork and [Material Design Icons by Pictogrammers](https://pictogrammers.com/library/mdi/) under Apache 2.0. The [license notice](src/Shoparoon.Web/public/mdi-license.txt) ships with the web app.
+
 List owners can invite readers or editors by email. The recipient signs in with the invited address and accepts the link. An account invitation from the administrator is required separately for new users. List membership does not grant administrator privileges.
 
 Install the PWA from a supported browser over HTTPS. Open your lists online once before using them offline. The service worker caches the application shell. IndexedDB stores lists and pending changes per account. The application retries pending operations when connectivity returns and refreshes shared lists every 12 seconds while visible. A rejected change shows a warning and refreshes the server state. List pins and the last selected list are stored on the current device.
+
+## Portainer test deployment
+
+Push changes to the `test` branch to run the frontend tests and build a Docker image. GitHub Actions publishes the image to GHCR and then updates `compose.yaml` on the generated `deploy-test` branch with the exact image tag. Configure Portainer after the first successful run. Use a Docker Standalone stack with these settings.
+
+- Repository URL: `https://github.com/aroon-apps/Shoparoon.git`
+- Repository reference: `refs/heads/deploy-test`
+- Compose path: `compose.yaml`
+
+On versions offering GitOps polling, choose a one-minute interval. On Portainer CE 2.45.6, enable **Create a Webhook** in the Git repository settings. If the webhook is reachable over HTTPS from GitHub Actions, add its URL as the repository Actions secret `PORTAINER_GITOPS_WEBHOOK`. The workflow sends a POST after publishing the deployment commit. For polling, leave the secret unset. Each build has a unique image tag, so forced image pulls and redeployment are unnecessary.
+
+Configure GHCR access in Portainer if the package is private. Set the following stack environment variables in Portainer. Keep credentials outside Git.
+
+| Variable | Value |
+| --- | --- |
+| SHOPAROON_HOST | Test hostname, e.g. test-shop.aroon.li |
+| SHOPAROON_ADMIN_EMAIL | Initial administrator address |
+| POSTGRES_PASSWORD | Random hexadecimal password for the test database |
+| TRAEFIK_NETWORK | Existing external Docker network used by Traefik |
+| TRAEFIK_ENTRYPOINT | HTTPS entrypoint configured in Traefik |
+| TRAEFIK_CERTRESOLVER | Traefik certificate resolver |
+| MAILPIT_PORT | Optional loopback port, defaults to 5825 |
+
+Point the test hostname at the server. Mailpit is bound to the server loopback interface. Use your existing SSH account to forward the inbox locally, for example `ssh -p 2266 -L 5825:127.0.0.1:5825 user@root2.asprog.de`. Open `http://localhost:5825` for the administrator invitation. The app preserves its database and session keys in dedicated volumes. The PWA offers a reload when an updated version is ready and pending changes have synced.
 
 ## Local development
 

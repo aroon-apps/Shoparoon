@@ -47,7 +47,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">291</context>
+          <context context-type="linenumber">316</context>
         </context-group>
       </trans-unit>
       <trans-unit id="send" datatype="html">
@@ -59,7 +59,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">295,296</context>
+          <context context-type="linenumber">320,321</context>
         </context-group>
       </trans-unit>
       <trans-unit id="logout" datatype="html">
@@ -71,7 +71,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">204,206</context>
+          <context context-type="linenumber">219,221</context>
         </context-group>
       </trans-unit>
       <trans-unit id="register" datatype="html">
@@ -95,7 +95,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">11,13</context>
+          <context context-type="linenumber">17,19</context>
         </context-group>
       </trans-unit>
       <trans-unit id="password" datatype="html">
@@ -135,7 +135,7 @@
         <target>Dein Konto ist eingerichtet. Melde dich mit deiner E-Mail-Adresse an.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/app.ts</context>
-          <context context-type="linenumber">74</context>
+          <context context-type="linenumber">77</context>
         </context-group>
       </trans-unit>
       <trans-unit id="sent" datatype="html">
@@ -143,7 +143,7 @@
         <target>Einladung gesendet.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/app.ts</context>
-          <context context-type="linenumber">76</context>
+          <context context-type="linenumber">79</context>
         </context-group>
       </trans-unit>
       <trans-unit id="loginFailed" datatype="html">
@@ -151,7 +151,7 @@
         <target>Anmeldung fehlgeschlagen. Prüfe deine E-Mail-Adresse und dein Passwort.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/app.ts</context>
-          <context context-type="linenumber">81</context>
+          <context context-type="linenumber">84</context>
         </context-group>
       </trans-unit>
       <trans-unit id="registrationFailed" datatype="html">
@@ -159,7 +159,7 @@
         <target>Diese Einladung ist ungültig, abgelaufen oder wurde bereits verwendet.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/app.ts</context>
-          <context context-type="linenumber">82</context>
+          <context context-type="linenumber">85</context>
         </context-group>
       </trans-unit>
       <trans-unit id="sendFailed" datatype="html">
@@ -167,7 +167,7 @@
         <target>Die Einladung konnte nicht gesendet werden.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/app.ts</context>
-          <context context-type="linenumber">83</context>
+          <context context-type="linenumber">86</context>
         </context-group>
       </trans-unit>
       <trans-unit id="logoutFailed" datatype="html">
@@ -175,7 +175,7 @@
         <target>Abmeldung fehlgeschlagen. Versuche es erneut.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/app.ts</context>
-          <context context-type="linenumber">84</context>
+          <context context-type="linenumber">87</context>
         </context-group>
       </trans-unit>
       <trans-unit id="conflict" datatype="html">
@@ -183,7 +183,23 @@
         <target>Diese Änderung konnte nicht übernommen werden. Prüfe die aktuelle Liste und versuche es erneut.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/list-store.ts</context>
-          <context context-type="linenumber">94</context>
+          <context context-type="linenumber">118</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="updateReady" datatype="html">
+        <source>New version available</source>
+        <target>Neue Version verfügbar</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shopping-page.html</context>
+          <context context-type="linenumber">11,12</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reload" datatype="html">
+        <source>Update</source>
+        <target>Aktualisieren</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shopping-page.html</context>
+          <context context-type="linenumber">12,13</context>
         </context-group>
       </trans-unit>
       <trans-unit id="expiredSession" datatype="html">
@@ -191,7 +207,7 @@
         <target>Deine Sitzung ist abgelaufen. Melde dich erneut an, um Änderungen abzugleichen.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">10,11</context>
+          <context context-type="linenumber">16,17</context>
         </context-group>
       </trans-unit>
       <trans-unit id="offline" datatype="html">
@@ -199,17 +215,17 @@
         <target>Offline</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">16,17</context>
+          <context context-type="linenumber">22,23</context>
         </context-group>
       </trans-unit>
       <trans-unit id="pending" datatype="html">
         <source>
           <x id="INTERPOLATION" equiv-text="{{store.pending()}}" /> pending changes</source>
         <target>
-          <x id="INTERPOLATION" equiv-text="{{store.pending()}}" /> Änderungen ausstehend</target>
+          <x id="INTERPOLATION" equiv-text="{{store.pending()}}" xmlns="urn:oasis:names:tc:xliff:document:1.2" /> Änderungen ausstehend</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">17,18</context>
+          <context context-type="linenumber">23,24</context>
         </context-group>
       </trans-unit>
       <trans-unit id="close" datatype="html">
@@ -217,11 +233,11 @@
         <target>Schließen</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">21,22</context>
+          <context context-type="linenumber">27,28</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">207</context>
+          <context context-type="linenumber">222</context>
         </context-group>
       </trans-unit>
       <trans-unit id="loading" datatype="html">
@@ -229,7 +245,7 @@
         <target>Listen werden geladen…</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">26,27</context>
+          <context context-type="linenumber">34,35</context>
         </context-group>
       </trans-unit>
       <trans-unit id="endSelection" datatype="html">
@@ -237,17 +253,17 @@
         <target>Auswahl beenden</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">30</context>
+          <context context-type="linenumber">38</context>
         </context-group>
       </trans-unit>
       <trans-unit id="selected" datatype="html">
         <source>
           <x id="INTERPOLATION" equiv-text="{{selection().length}}" /> selected</source>
         <target>
-          <x id="INTERPOLATION" equiv-text="{{selection().length}}" /> ausgewählt</target>
+          <x id="INTERPOLATION" equiv-text="{{selection().length}}" xmlns="urn:oasis:names:tc:xliff:document:1.2" /> ausgewählt</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">31,32</context>
+          <context context-type="linenumber">39,40</context>
         </context-group>
       </trans-unit>
       <trans-unit id="all" datatype="html">
@@ -255,7 +271,7 @@
         <target>Alle</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">32,33</context>
+          <context context-type="linenumber">40,41</context>
         </context-group>
       </trans-unit>
       <trans-unit id="move" datatype="html">
@@ -263,15 +279,15 @@
         <target>Verschieben</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">35,36</context>
+          <context context-type="linenumber">43,44</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">159,160</context>
+          <context context-type="linenumber">168,169</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">263,264</context>
+          <context context-type="linenumber">288,289</context>
         </context-group>
       </trans-unit>
       <trans-unit id="copy" datatype="html">
@@ -279,7 +295,7 @@
         <target>Kopieren</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">36,37</context>
+          <context context-type="linenumber">44,45</context>
         </context-group>
       </trans-unit>
       <trans-unit id="checkOff" datatype="html">
@@ -287,7 +303,7 @@
         <target>Abhaken</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">37,38</context>
+          <context context-type="linenumber">45,46</context>
         </context-group>
       </trans-unit>
       <trans-unit id="delete" datatype="html">
@@ -295,11 +311,11 @@
         <target>Löschen</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">38,39</context>
+          <context context-type="linenumber">46,47</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">266,267</context>
+          <context context-type="linenumber">291,292</context>
         </context-group>
       </trans-unit>
       <trans-unit id="share" datatype="html">
@@ -307,11 +323,11 @@
         <target>Liste teilen</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">46</context>
+          <context context-type="linenumber">54</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">197,198</context>
+          <context context-type="linenumber">209,210</context>
         </context-group>
       </trans-unit>
       <trans-unit id="settings" datatype="html">
@@ -319,11 +335,11 @@
         <target>Listeneinstellungen</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">50</context>
+          <context context-type="linenumber">58</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">196,197</context>
+          <context context-type="linenumber">208,209</context>
         </context-group>
       </trans-unit>
       <trans-unit id="open" datatype="html">
@@ -331,19 +347,23 @@
         <target>Offen</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">54</context>
+          <context context-type="linenumber">62</context>
         </context-group>
       </trans-unit>
       <trans-unit id="frequent" datatype="html">
-        <source>Frequently bought</source>
-        <target>Häufig gekauft</target>
+        <source>My items</source>
+        <target>Meine Artikel</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">59,60</context>
+          <context context-type="linenumber">67,68</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">127,128</context>
+          <context context-type="linenumber">136,137</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shopping-page.html</context>
+          <context context-type="linenumber">215,216</context>
         </context-group>
       </trans-unit>
       <trans-unit id="otherTab" datatype="html">
@@ -351,7 +371,7 @@
         <target>Vorgemerkt &amp; gekauft</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">67</context>
+          <context context-type="linenumber">75</context>
         </context-group>
       </trans-unit>
       <trans-unit id="next" datatype="html">
@@ -359,11 +379,11 @@
         <target>Nächstes Mal</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">69</context>
+          <context context-type="linenumber">77</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">158,159</context>
+          <context context-type="linenumber">167,168</context>
         </context-group>
       </trans-unit>
       <trans-unit id="bought" datatype="html">
@@ -371,7 +391,7 @@
         <target>Gekauft</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">75</context>
+          <context context-type="linenumber">83</context>
         </context-group>
       </trans-unit>
       <trans-unit id="emptyOther" datatype="html">
@@ -379,7 +399,7 @@
         <target>Noch keine vorgemerkten oder gekauften Artikel.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">81,83</context>
+          <context context-type="linenumber">89,91</context>
         </context-group>
       </trans-unit>
       <trans-unit id="history" datatype="html">
@@ -387,11 +407,11 @@
         <target>Verlauf</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">87,88</context>
+          <context context-type="linenumber">95,96</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">201,202</context>
+          <context context-type="linenumber">213,214</context>
         </context-group>
       </trans-unit>
       <trans-unit id="finish" datatype="html">
@@ -399,15 +419,27 @@
         <target>Einkauf abschließen</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">89,90</context>
+          <context context-type="linenumber">97,98</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">202,203</context>
+          <context context-type="linenumber">217,218</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">272,274</context>
+          <context context-type="linenumber">297,299</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="catalog" datatype="html">
+        <source>Product catalog</source>
+        <target>Artikelkatalog</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shopping-page.html</context>
+          <context context-type="linenumber">107</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shopping-page.html</context>
+          <context context-type="linenumber">214,215</context>
         </context-group>
       </trans-unit>
       <trans-unit id="add" datatype="html">
@@ -415,11 +447,11 @@
         <target>Artikel hinzufügen</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">100</context>
+          <context context-type="linenumber">109</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">101</context>
+          <context context-type="linenumber">110</context>
         </context-group>
       </trans-unit>
       <trans-unit id="entry" datatype="html">
@@ -427,7 +459,7 @@
         <target>Artikel oder Menge eingeben</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">100</context>
+          <context context-type="linenumber">109</context>
         </context-group>
       </trans-unit>
       <trans-unit id="account" datatype="html">
@@ -435,15 +467,15 @@
         <target>Konto</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">109</context>
+          <context context-type="linenumber">118</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">213,214</context>
+          <context context-type="linenumber">228,229</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">241,242</context>
+          <context context-type="linenumber">256,257</context>
         </context-group>
       </trans-unit>
       <trans-unit id="newList" datatype="html">
@@ -451,15 +483,15 @@
         <target>Neue Liste</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">112,113</context>
+          <context context-type="linenumber">121,122</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">140,141</context>
+          <context context-type="linenumber">149,150</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">194,195</context>
+          <context context-type="linenumber">206,207</context>
         </context-group>
       </trans-unit>
       <trans-unit id="archive" datatype="html">
@@ -467,15 +499,15 @@
         <target>Archiv</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">113,114</context>
+          <context context-type="linenumber">122,123</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">141,142</context>
+          <context context-type="linenumber">150,151</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">200,201</context>
+          <context context-type="linenumber">212,213</context>
         </context-group>
       </trans-unit>
       <trans-unit id="undo" datatype="html">
@@ -483,7 +515,7 @@
         <target>Rückgängig</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">119,120</context>
+          <context context-type="linenumber">128,129</context>
         </context-group>
       </trans-unit>
       <trans-unit id="emptyOpen" datatype="html">
@@ -491,7 +523,7 @@
         <target>Keine offenen Artikel</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">152,155</context>
+          <context context-type="linenumber">161,164</context>
         </context-group>
       </trans-unit>
       <trans-unit id="edit" datatype="html">
@@ -499,19 +531,27 @@
         <target>Artikel bearbeiten</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">172</context>
+          <context context-type="linenumber">181</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">195,196</context>
+          <context context-type="linenumber">193</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shopping-page.html</context>
+          <context context-type="linenumber">207,208</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shopping-page.html</context>
+          <context context-type="linenumber">274</context>
         </context-group>
       </trans-unit>
       <trans-unit id="emptyRecent" datatype="html">
-        <source>Items from finished shopping trips appear here.</source>
-        <target>Hier erscheinen Artikel aus abgeschlossenen Einkäufen.</target>
+        <source>Items you buy or save appear here.</source>
+        <target>Hier erscheinen Artikel, die du kaufst oder speicherst.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">184,188</context>
+          <context context-type="linenumber">196,200</context>
         </context-group>
       </trans-unit>
       <trans-unit id="lists" datatype="html">
@@ -519,7 +559,7 @@
         <target>Meine Listen</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">193,194</context>
+          <context context-type="linenumber">205,206</context>
         </context-group>
       </trans-unit>
       <trans-unit id="moveTo" datatype="html">
@@ -527,7 +567,7 @@
         <target>Verschieben nach</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">198,199</context>
+          <context context-type="linenumber">210,211</context>
         </context-group>
       </trans-unit>
       <trans-unit id="copyTo" datatype="html">
@@ -535,7 +575,15 @@
         <target>Kopieren nach</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">199,200</context>
+          <context context-type="linenumber">211,212</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="duplicate" datatype="html">
+        <source>Already on the list</source>
+        <target>Schon auf der Liste</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shopping-page.html</context>
+          <context context-type="linenumber">216,217</context>
         </context-group>
       </trans-unit>
       <trans-unit id="join" datatype="html">
@@ -543,7 +591,7 @@
         <target>Liste beitreten</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">203,204</context>
+          <context context-type="linenumber">218,219</context>
         </context-group>
       </trans-unit>
       <trans-unit id="listName" datatype="html">
@@ -551,11 +599,11 @@
         <target>Listenname</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">217</context>
+          <context context-type="linenumber">232</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">227</context>
+          <context context-type="linenumber">242</context>
         </context-group>
       </trans-unit>
       <trans-unit id="createList" datatype="html">
@@ -563,7 +611,7 @@
         <target>Liste erstellen</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">218,219</context>
+          <context context-type="linenumber">233,234</context>
         </context-group>
       </trans-unit>
       <trans-unit id="unpin" datatype="html">
@@ -571,7 +619,7 @@
         <target>Anheftung lösen</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">223</context>
+          <context context-type="linenumber">238</context>
         </context-group>
       </trans-unit>
       <trans-unit id="pin" datatype="html">
@@ -579,7 +627,7 @@
         <target>Liste anheften</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">223,224</context>
+          <context context-type="linenumber">238,239</context>
         </context-group>
       </trans-unit>
       <trans-unit id="grouped" datatype="html">
@@ -587,7 +635,7 @@
         <target>Nach Abteilungen gruppieren</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">228,229</context>
+          <context context-type="linenumber">243,244</context>
         </context-group>
       </trans-unit>
       <trans-unit id="up" datatype="html">
@@ -595,7 +643,7 @@
         <target>Nach oben</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">232</context>
+          <context context-type="linenumber">247</context>
         </context-group>
       </trans-unit>
       <trans-unit id="down" datatype="html">
@@ -603,7 +651,7 @@
         <target>Nach unten</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">233</context>
+          <context context-type="linenumber">248</context>
         </context-group>
       </trans-unit>
       <trans-unit id="save" datatype="html">
@@ -611,11 +659,11 @@
         <target>Speichern</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">237,238</context>
+          <context context-type="linenumber">252,253</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">259,260</context>
+          <context context-type="linenumber">365,367</context>
         </context-group>
       </trans-unit>
       <trans-unit id="archiveList" datatype="html">
@@ -623,7 +671,7 @@
         <target>Liste archivieren</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">238,239</context>
+          <context context-type="linenumber">253,254</context>
         </context-group>
       </trans-unit>
       <trans-unit id="restore" datatype="html">
@@ -631,7 +679,7 @@
         <target>Wiederherstellen</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">246,247</context>
+          <context context-type="linenumber">261,262</context>
         </context-group>
       </trans-unit>
       <trans-unit id="emptyArchive" datatype="html">
@@ -639,39 +687,35 @@
         <target>Keine archivierten Listen</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">249,251</context>
+          <context context-type="linenumber">264,266</context>
         </context-group>
       </trans-unit>
-      <trans-unit id="itemName" datatype="html">
-        <source>Item</source>
-        <target>Artikel</target>
+      <trans-unit id="searchProducts" datatype="html">
+        <source>Search products</source>
+        <target>Artikel suchen</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">253</context>
+          <context context-type="linenumber">267</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shopping-page.html</context>
+          <context context-type="linenumber">267</context>
         </context-group>
       </trans-unit>
-      <trans-unit id="amount" datatype="html">
-        <source>Quantity and unit</source>
-        <target>Menge und Einheit</target>
+      <trans-unit id="adjustAmount" datatype="html">
+        <source>Change quantity</source>
+        <target>Menge ändern</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">254</context>
+          <context context-type="linenumber">280,281</context>
         </context-group>
       </trans-unit>
-      <trans-unit id="category" datatype="html">
-        <source>Department</source>
-        <target>Abteilung</target>
+      <trans-unit id="separate" datatype="html">
+        <source>Add separately</source>
+        <target>Separat hinzufügen</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">255</context>
-        </context-group>
-      </trans-unit>
-      <trans-unit id="note" datatype="html">
-        <source>Note</source>
-        <target>Notiz</target>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">258</context>
+          <context context-type="linenumber">281,283</context>
         </context-group>
       </trans-unit>
       <trans-unit id="defer" datatype="html">
@@ -679,7 +723,7 @@
         <target>Für nächstes Mal vormerken</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">262,263</context>
+          <context context-type="linenumber">287,288</context>
         </context-group>
       </trans-unit>
       <trans-unit id="select" datatype="html">
@@ -687,7 +731,7 @@
         <target>Artikel auswählen</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">264,265</context>
+          <context context-type="linenumber">289,290</context>
         </context-group>
       </trans-unit>
       <trans-unit id="finishNote" datatype="html">
@@ -695,7 +739,7 @@
         <target>Gekaufte Artikel kommen in den Verlauf. Vorgemerkte Artikel werden wieder offen. Offene Artikel bleiben auf der Liste.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">271,272</context>
+          <context context-type="linenumber">296,297</context>
         </context-group>
       </trans-unit>
       <trans-unit id="emptyHistory" datatype="html">
@@ -703,7 +747,7 @@
         <target>Noch keine abgeschlossenen Einkäufe.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">280,282</context>
+          <context context-type="linenumber">305,307</context>
         </context-group>
       </trans-unit>
       <trans-unit id="waiting" datatype="html">
@@ -711,7 +755,7 @@
         <target>Ausstehend</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">285,286</context>
+          <context context-type="linenumber">310,311</context>
         </context-group>
       </trans-unit>
       <trans-unit id="removeAccess" datatype="html">
@@ -719,7 +763,7 @@
         <target>Zugriff entfernen</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">287</context>
+          <context context-type="linenumber">312</context>
         </context-group>
       </trans-unit>
       <trans-unit id="permission" datatype="html">
@@ -727,7 +771,7 @@
         <target>Berechtigung</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">292</context>
+          <context context-type="linenumber">317</context>
         </context-group>
       </trans-unit>
       <trans-unit id="accept" datatype="html">
@@ -735,7 +779,7 @@
         <target>Einladung annehmen</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">300,301</context>
+          <context context-type="linenumber">325,326</context>
         </context-group>
       </trans-unit>
       <trans-unit id="cancel" datatype="html">
@@ -743,11 +787,11 @@
         <target>Abbrechen</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">301,303</context>
+          <context context-type="linenumber">326,328</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">305,307</context>
+          <context context-type="linenumber">330,332</context>
         </context-group>
       </trans-unit>
       <trans-unit id="pendingLogout" datatype="html">
@@ -755,7 +799,7 @@
         <target>Es gibt noch nicht synchronisierte Änderungen. Stelle vor dem Abmelden eine Verbindung her, damit sie erhalten bleiben.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">304,305</context>
+          <context context-type="linenumber">329,330</context>
         </context-group>
       </trans-unit>
       <trans-unit id="noDestination" datatype="html">
@@ -763,7 +807,55 @@
         <target>Keine andere bearbeitbare Liste verfügbar.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.html</context>
-          <context context-type="linenumber">314,316</context>
+          <context context-type="linenumber">339,342</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="itemName" datatype="html">
+        <source>Item</source>
+        <target>Artikel</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shopping-page.html</context>
+          <context context-type="linenumber">344</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="amount" datatype="html">
+        <source>Quantity and unit</source>
+        <target>Menge und Einheit</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shopping-page.html</context>
+          <context context-type="linenumber">345</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="category" datatype="html">
+        <source>Department</source>
+        <target>Abteilung</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shopping-page.html</context>
+          <context context-type="linenumber">346</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="note" datatype="html">
+        <source>Note</source>
+        <target>Notiz</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shopping-page.html</context>
+          <context context-type="linenumber">349</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="chooseIcon" datatype="html">
+        <source>Choose icon</source>
+        <target>Symbol auswählen</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shopping-page.html</context>
+          <context context-type="linenumber">352</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="savePersonal" datatype="html">
+        <source>Also save in My items</source>
+        <target>Auch in „Meine Artikel“ speichern</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/shopping-page.html</context>
+          <context context-type="linenumber">363,365</context>
         </context-group>
       </trans-unit>
       <trans-unit id="editor" datatype="html">
@@ -771,7 +863,7 @@
         <target>Bearbeiten</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.ts</context>
-          <context context-type="linenumber">34</context>
+          <context context-type="linenumber">46</context>
         </context-group>
       </trans-unit>
       <trans-unit id="reader" datatype="html">
@@ -779,7 +871,7 @@
         <target>Lesen</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.ts</context>
-          <context context-type="linenumber">35</context>
+          <context context-type="linenumber">47</context>
         </context-group>
       </trans-unit>
       <trans-unit id="produce" datatype="html">
@@ -787,7 +879,7 @@
         <target>Obst &amp; Gemüse</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.ts</context>
-          <context context-type="linenumber">39</context>
+          <context context-type="linenumber">51</context>
         </context-group>
       </trans-unit>
       <trans-unit id="chilled" datatype="html">
@@ -795,7 +887,7 @@
         <target>Kühlregal</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.ts</context>
-          <context context-type="linenumber">39</context>
+          <context context-type="linenumber">51</context>
         </context-group>
       </trans-unit>
       <trans-unit id="bakery" datatype="html">
@@ -803,7 +895,7 @@
         <target>Backwaren</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.ts</context>
-          <context context-type="linenumber">40</context>
+          <context context-type="linenumber">52</context>
         </context-group>
       </trans-unit>
       <trans-unit id="pantry" datatype="html">
@@ -811,7 +903,7 @@
         <target>Vorrat</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.ts</context>
-          <context context-type="linenumber">40</context>
+          <context context-type="linenumber">52</context>
         </context-group>
       </trans-unit>
       <trans-unit id="other" datatype="html">
@@ -819,7 +911,7 @@
         <target>Sonstiges</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.ts</context>
-          <context context-type="linenumber">40</context>
+          <context context-type="linenumber">52</context>
         </context-group>
       </trans-unit>
       <trans-unit id="localFailure" datatype="html">
@@ -827,11 +919,11 @@
         <target>Der lokale Speicher ist nicht verfügbar. Prüfe die Browsereinstellungen.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.ts</context>
-          <context context-type="linenumber">96</context>
+          <context context-type="linenumber">124</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.ts</context>
-          <context context-type="linenumber">156</context>
+          <context context-type="linenumber">190</context>
         </context-group>
       </trans-unit>
       <trans-unit id="deferred" datatype="html">
@@ -839,7 +931,7 @@
         <target>Für nächstes Mal vorgemerkt</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.ts</context>
-          <context context-type="linenumber">245</context>
+          <context context-type="linenumber">304</context>
         </context-group>
       </trans-unit>
       <trans-unit id="checked" datatype="html">
@@ -847,7 +939,7 @@
         <target>Als gekauft markiert</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.ts</context>
-          <context context-type="linenumber">246</context>
+          <context context-type="linenumber">305</context>
         </context-group>
       </trans-unit>
       <trans-unit id="reopened" datatype="html">
@@ -855,7 +947,7 @@
         <target>Wieder auf der Liste</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.ts</context>
-          <context context-type="linenumber">246</context>
+          <context context-type="linenumber">305</context>
         </context-group>
       </trans-unit>
       <trans-unit id="copied" datatype="html">
@@ -863,7 +955,7 @@
         <target>Artikel kopiert</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.ts</context>
-          <context context-type="linenumber">256</context>
+          <context context-type="linenumber">315</context>
         </context-group>
       </trans-unit>
       <trans-unit id="moved" datatype="html">
@@ -871,7 +963,7 @@
         <target>Artikel verschoben</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.ts</context>
-          <context context-type="linenumber">259</context>
+          <context context-type="linenumber">318</context>
         </context-group>
       </trans-unit>
       <trans-unit id="deleted" datatype="html">
@@ -879,7 +971,7 @@
         <target>Artikel entfernt</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.ts</context>
-          <context context-type="linenumber">267</context>
+          <context context-type="linenumber">326</context>
         </context-group>
       </trans-unit>
       <trans-unit id="sharingFailed" datatype="html">
@@ -887,7 +979,7 @@
         <target>Freigabe fehlgeschlagen. Prüfe die E-Mail-Adresse und die Verbindung.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.ts</context>
-          <context context-type="linenumber">287</context>
+          <context context-type="linenumber">346</context>
         </context-group>
       </trans-unit>
       <trans-unit id="inviteFailed" datatype="html">
@@ -895,7 +987,7 @@
         <target>Prüfe, ob du mit der eingeladenen Adresse angemeldet bist und der Link noch gültig ist.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/shopping-page.ts</context>
-          <context context-type="linenumber">302</context>
+          <context context-type="linenumber">361</context>
         </context-group>
       </trans-unit>
     </body>

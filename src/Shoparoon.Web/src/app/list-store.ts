@@ -3,10 +3,12 @@ import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core'
 import { get, update } from 'idb-keyval';
 import { firstValueFrom, timeout } from 'rxjs';
 import { Change, project, ShoppingList } from './shopping';
+import { Catalog, emptyCatalog, personalItems, projectCatalog } from './catalog';
 
 interface Cache {
   lists: ShoppingList[];
   queue: Change[];
+  catalog?: Catalog;
 }
 
 export interface Account {
@@ -22,6 +24,8 @@ export class ListStore {
   private readonly cache = signal<Cache>({ lists: [], queue: [] });
   readonly lists = computed(() => this.cache().queue.reduce(project, this.cache().lists));
   readonly pending = computed(() => this.cache().queue.length);
+  readonly catalog = computed(() => this.cache().catalog ?? emptyCatalog);
+  readonly personal = computed(() => personalItems(projectCatalog(this.catalog(), this.cache().queue, this.lists())));
   readonly offline = signal(false);
   readonly error = signal('');
   readonly expired = signal(false);
@@ -99,10 +103,16 @@ export class ListStore {
         try {
           await firstValueFrom(this.http.post('/api/lists/changes', change).pipe(timeout(10000)));
           if (this.disposed) return;
-          await this.save(state => ({
-            lists: state.queue.some(c => c.id === change.id) ? project(state.lists, change) : state.lists,
-            queue: state.queue.filter(c => c.id !== change.id),
-          }));
+          await this.save(state => {
+            if (!state.queue.some(c => c.id === change.id)) return state;
+            const lists = project(state.lists, change);
+            const catalog = projectCatalog(state.catalog ?? emptyCatalog, [change], lists);
+            return {
+              lists,
+              catalog,
+              queue: state.queue.filter(c => c.id !== change.id),
+            };
+          });
         } catch (error) {
           if (!(error instanceof HttpErrorResponse) || ![400, 403, 409].includes(error.status)) throw error;
           this.error.set($localize`:@@conflict:This change could not be applied. Check the latest list and try again.`);
@@ -111,7 +121,8 @@ export class ListStore {
       }
       if (this.disposed) return;
       const lists = await firstValueFrom(this.http.get<ShoppingList[]>('/api/lists/').pipe(timeout(10000)));
-      if (!this.disposed) await this.save(current => ({ lists, queue: current.queue }));
+      const catalog = await firstValueFrom(this.http.get<Catalog>('/api/lists/catalog').pipe(timeout(10000)));
+      if (!this.disposed) await this.save(current => ({ lists, catalog, queue: current.queue }));
       this.offline.set(false);
     } catch (error) {
       if (error instanceof HttpErrorResponse && error.status === 401) this.expired.set(true);

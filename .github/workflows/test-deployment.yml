@@ -1,0 +1,65 @@
+name: Publish test deployment
+
+on:
+  push:
+    branches: [test]
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: shoparoon-test
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: src/Shoparoon.Web/package-lock.json
+      - name: Test the frontend
+        working-directory: src/Shoparoon.Web
+        run: |
+          npm ci --no-audit --no-fund
+          npm test -- --watch=false
+      - name: Build and publish the test image
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:test-${GITHUB_SHA}"
+          docker build --build-arg REVISION="$GITHUB_SHA" --tag "$image" .
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$image"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+      - name: Publish the tested Compose file for Portainer
+        run: |
+          set -euo pipefail
+          sed 's|^    image: ${SHOPAROON_IMAGE:.*|    image: '"$IMAGE"'|' deploy/test.compose.yaml > "$RUNNER_TEMP/compose.yaml"
+          grep -Fx "    image: $IMAGE" "$RUNNER_TEMP/compose.yaml"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code origin refs/heads/deploy-test >/dev/null; then
+            git fetch --depth=1 origin refs/heads/deploy-test
+            git switch --detach FETCH_HEAD
+          else
+            git switch --orphan deploy-test
+          fi
+          cp "$RUNNER_TEMP/compose.yaml" compose.yaml
+          git add compose.yaml
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Deploy test image $GITHUB_SHA"
+          git push origin HEAD:refs/heads/deploy-test
+      - name: Notify Portainer when a GitOps webhook is configured
+        env:
+          PORTAINER_GITOPS_WEBHOOK: ${{ secrets.PORTAINER_GITOPS_WEBHOOK }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$PORTAINER_GITOPS_WEBHOOK" ]]; then exit 0; fi
+          curl --proto '=https' --fail --silent --show-error --max-time 120 \
+            --request POST --output /dev/null "$PORTAINER_GITOPS_WEBHOOK"

@@ -454,9 +454,37 @@ dialog::backdrop {
   accent-color: var(--blue);
 }
 
+.icon-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 4px;
+}
+
+.icon-picker button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--blue);
+}
+
+.quick {
+  max-height: 48dvh;
+  overflow: auto;
+}
+
 .department span, .member span {
   flex: 1;
   min-width: 0;
+}
+
+.member .nav-link {
+  flex: 1;
+}
+
+.member .nav-link .food {
+  flex: 0 0 36px;
+}
+
+.suggestions .member {
+  gap: 0;
 }
 
 .mobile, .compact-only {

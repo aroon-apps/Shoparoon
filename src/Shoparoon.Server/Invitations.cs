@@ -83,7 +83,8 @@ internal sealed class Invitations
         using var client = new SmtpClient();
         var host = _configuration["Mail:Host"] ?? throw new InvalidOperationException("Missing SMTP host.");
         var port = _configuration.GetValue<int>("Mail:Port");
-        await client.ConnectAsync(host, port, _environment.IsDevelopment() ? SecureSocketOptions.None : SecureSocketOptions.StartTls, cancellationToken);
+        var localMail = _environment.IsDevelopment() || (_environment.IsEnvironment("Testing") && host == "mailpit");
+        await client.ConnectAsync(host, port, localMail ? SecureSocketOptions.None : SecureSocketOptions.StartTls, cancellationToken);
         if (_configuration["Mail:Username"] is { } username)
         {
             await client.AuthenticateAsync(username, _configuration["Mail:Password"]

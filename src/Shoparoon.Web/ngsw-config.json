@@ -5,7 +5,7 @@
       "name": "application",
       "installMode": "prefetch",
       "resources": {
-        "files": ["/index.html", "/*.css", "/*.js", "/manifest.webmanifest", "/icon-*.png", "/media/*.ttf", "/material-symbols-license.txt"]
+        "files": ["/index.html", "/*.css", "/*.js", "/manifest.webmanifest", "/icon-*.png", "/media/*.ttf", "/*-license.txt"]
       }
     }
   ],

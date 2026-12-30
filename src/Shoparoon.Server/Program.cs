@@ -1,6 +1,7 @@
 ﻿using Basilisque.Base.Auth.DataAccess.EntityFramework.Relational;
 using Basilisque.Base.Auth.Server.Extensions;
 using Basilisque.DataAccess.EntityFramework.Base.Data;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Shoparoon.DataAccess.EntityFramework.PostgreSQL;
@@ -27,7 +28,7 @@ internal static class Program
             options.EnableClientCredentials = false;
         }, options =>
         {
-            if (builder.Environment.IsDevelopment())
+            if (builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing"))
             {
                 _ = options.AddEphemeralSigningKey().AddEphemeralEncryptionKey();
                 return;
@@ -64,6 +65,12 @@ internal static class Program
         _ = builder.Services.AddScoped<Invitations>();
         _ = builder.Services.AddLocalization();
         _ = builder.Services.AddHealthChecks();
+        if (builder.Environment.IsEnvironment("Testing"))
+        {
+            _ = builder.Services.AddDataProtection()
+                .PersistKeysToFileSystem(new DirectoryInfo("/app/keys"))
+                .SetApplicationName("Shoparoon.Test");
+        }
 
         var app = builder.Build();
         _ = app.UseRequestLocalization(options => options.SetDefaultCulture("en")
@@ -86,7 +93,9 @@ internal static class Program
             var services = scope.ServiceProvider;
             foreach (var initializer in services.GetServices<IDbInitializer>())
                 initializer.MigrateDatabase();
-            await services.GetRequiredService<ShoparoonDbContext>().Database.MigrateAsync();
+            var database = services.GetRequiredService<ShoparoonDbContext>();
+            await database.Database.MigrateAsync();
+            await ProductCatalog.SeedAsync(database);
             await services.GetRequiredService<Invitations>().InitializeAsync();
         }
         await app.RunAsync();

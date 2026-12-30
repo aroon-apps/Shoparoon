@@ -29,6 +29,8 @@ internal static class ShoppingLists
             return await next(context);
         });
         _ = api.MapGet("/", getListsAsync);
+        _ = api.MapGet("/catalog", (ShoparoonDbContext database, ClaimsPrincipal principal, CancellationToken token) =>
+            ProductCatalog.GetAsync(database, userId(principal), token));
         _ = api.MapPost("/changes", applyAsync);
         _ = api.MapPost("/{id:guid}/members", inviteAsync);
         _ = api.MapPost("/{id:guid}/remove", removeAsync);
@@ -56,7 +58,22 @@ internal static class ShoppingLists
             Owner = l.OwnerId == user,
             Editable = l.OwnerId == user || l.Members.Any(m => m.UserId == user && m.CanEdit),
             Members = l.OwnerId == user ? l.Members.Select(m => new { m.Email, m.CanEdit, Pending = m.UserId == null }) : null,
-            Items = l.Items.OrderBy(i => i.CreatedAt).ThenBy(i => i.Id)
+            Items = l.Items.OrderBy(i => i.CreatedAt).ThenBy(i => i.Id).Select(i => new
+            {
+                i.Id,
+                i.ListId,
+                i.Name,
+                i.Amount,
+                i.Note,
+                i.Category,
+                i.Status,
+                i.Revision,
+                i.CreatedAt,
+                i.PurchasedAt,
+                i.ProductId,
+                i.Icon,
+                CheckedByMe = i.CheckedBy == user
+            })
         }));
     }
 
@@ -71,7 +88,17 @@ internal static class ShoppingLists
         if (await database.Changes.AnyAsync(c => c.UserId == user && c.Id == change.Id, cancellationToken))
             return Results.NoContent();
 
-        if (change.Kind == "create")
+        if (change.Kind == "personal")
+        {
+            if (change.Items is not [var product] || product == null || !validProduct(product)
+                || string.IsNullOrWhiteSpace(product.Icon))
+            {
+                return Results.BadRequest();
+            }
+
+            await ProductCatalog.SaveAsync(database, user, product, cancellationToken);
+        }
+        else if (change.Kind == "create")
         {
             if (!validName(change.Name))
                 return Results.BadRequest();
@@ -119,6 +146,8 @@ internal static class ShoppingLists
                 {
                     if (!applyItem(database, list, change, input))
                         return Results.Conflict();
+                    if (input.SavePersonal && change.Kind is "add" or "edit")
+                        await ProductCatalog.SaveAsync(database, user, input, cancellationToken);
                 }
             }
         }
@@ -154,13 +183,21 @@ internal static class ShoppingLists
         return list.OwnerId == user || list.Members.Any(m => m.UserId == user && m.CanEdit);
     }
 
+    private static bool validProduct(ItemInput input)
+    {
+        return !string.IsNullOrWhiteSpace(input.Name) && input.Name.Length <= 100
+            && input.Category is >= 0 and <= 4 && input.ProductId is not { Length: > 80 }
+            && input.Icon is not { Length: > 80 };
+    }
+
     private static bool applyItem(ShoparoonDbContext database, ShoppingList list, Change change, ItemInput input)
     {
         var item = list.Items.SingleOrDefault(x => x.Id == input.Id);
         if (change.Kind is "add" or "edit")
         {
-            if (string.IsNullOrWhiteSpace(input.Name) || input.Name.Length > 100 || input.Amount is not { Length: <= 40 }
-                || input.Note is not { Length: <= 250 } || input.Category is < 0 or > 4)
+            if (!validProduct(input) || input.Amount is not { Length: <= 40 }
+                || input.Note is not { Length: <= 250 }
+                || (input.SavePersonal && string.IsNullOrWhiteSpace(input.Icon)))
             {
                 return false;
             }
@@ -169,7 +206,7 @@ internal static class ShoppingLists
             {
                 if (item != null)
                     return false;
-                item = new ShoppingItem { Id = input.Id, ListId = list.Id, Name = input.Name, CreatedAt = DateTimeOffset.UtcNow };
+                item = new ShoppingItem { Id = input.Id, ListId = list.Id, Name = input.Name!, CreatedAt = DateTimeOffset.UtcNow };
                 _ = database.Items.Add(item);
             }
             else if (item == null || item.Status == "history" || item.Revision != input.Revision)
@@ -177,10 +214,12 @@ internal static class ShoppingLists
                 return false;
             }
 
-            item.Name = input.Name.Trim();
+            item.Name = input.Name!.Trim();
             item.Amount = input.Amount.Trim();
             item.Note = input.Note.Trim();
             item.Category = input.Category;
+            item.ProductId = input.ProductId;
+            item.Icon = input.Icon;
             item.Revision++;
             return true;
         }
@@ -194,6 +233,7 @@ internal static class ShoppingLists
             if (item.Status != input.PreviousStatus || item.Revision != input.Revision)
                 return false;
             item.Status = input.Status;
+            item.CheckedBy = input.Status == "done" ? change.UserId : null;
         }
         else if (item.Revision != input.Revision)
         {
@@ -297,7 +337,7 @@ internal static class ShoppingLists
     internal sealed record Change(Guid Id, Guid UserId, Guid ListId, string Kind, string? Name, bool Archived,
         bool Grouped, string? CategoryOrder, Guid DestinationId, ItemInput[]? Items);
     internal sealed record ItemInput(Guid Id, string? Name, string? Amount, string? Note, int Category,
-        string? Status, string? PreviousStatus, int Revision);
+        string? Status, string? PreviousStatus, int Revision, string? ProductId, string? Icon, bool SavePersonal);
     internal sealed record MemberInput(string Email, bool CanEdit);
     internal sealed record AcceptInput(string Token);
 }

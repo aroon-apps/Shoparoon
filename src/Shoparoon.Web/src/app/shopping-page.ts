@@ -4,18 +4,23 @@ import { Component, computed, DestroyRef, ElementRef, inject, input, OnInit, out
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTabsModule } from '@angular/material/tabs';
+import { SwUpdate } from '@angular/service-worker';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
-import { category, product, ShopIcon } from './icon';
+import { ShopIcon } from './icon';
+import { catalogEntries, findProduct, Product, searchProducts } from './catalog';
+import { ProductIcon, productIcons } from './product-icon';
 import { ItemGesture } from './item-gesture';
 import { Account, ListStore } from './list-store';
-import { Change, Item, Member, recentItems, ShoppingList, Status } from './shopping';
+import { Change, Item, Member, ShoppingList, Status } from './shopping';
 
-type Panel = 'lists' | 'new' | 'settings' | 'share' | 'edit' | 'move' | 'copy' | 'finish' | 'history' | 'archive' | 'invite' | 'logout';
+type Panel = 'lists' | 'new' | 'settings' | 'share' | 'edit' | 'move' | 'copy' | 'finish' | 'history' | 'archive' | 'invite' | 'logout' | 'duplicate' | 'catalog' | 'personal';
 type Command = Omit<Change, 'id' | 'userId'>;
+const quantity = /^([0-9.,]+\s*(?:kg|g|l|ml|x|×|pcs|Stück))\s+(.+)$/i;
 
 @Component({
   selector: 'shopping-page',
-  imports: [FormsModule, MatButtonModule, MatTabsModule, NgTemplateOutlet, ShopIcon, ItemGesture],
+  imports: [FormsModule, MatButtonModule, MatTabsModule, NgTemplateOutlet, ShopIcon, ItemGesture, ProductIcon],
   providers: [ListStore],
   templateUrl: './shopping-page.html',
   styleUrl: './shopping-page.scss',
@@ -28,8 +33,16 @@ export class ShoppingPage implements OnInit {
   protected readonly store = inject(ListStore);
   private readonly http = inject(HttpClient);
   private readonly destroy = inject(DestroyRef);
+  private readonly updates = inject(SwUpdate, { optional: true });
+  protected readonly updateReady = signal(false);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
-  protected readonly product = product;
+  protected readonly icons = productIcons;
+  protected readonly entries = computed(() => catalogEntries(this.store.catalog(), document.documentElement.lang === 'de'));
+  protected readonly catalogQuery = signal('');
+  protected readonly catalogResults = computed(() => searchProducts(this.catalogQuery(), this.store.personal(), this.entries(), []));
+  protected duplicate!: Item;
+  protected candidate!: Item;
+  protected showIcons = false;
   protected readonly editLabel = $localize`:@@editor:Can edit`;
   protected readonly readLabel = $localize`:@@reader:Read only`;
   protected readonly isArchived = (list: ShoppingList) => list.archived && list.owner;
@@ -48,7 +61,7 @@ export class ShoppingPage implements OnInit {
   protected readonly done = computed(() => this.active()?.items.filter(i => i.status === 'done') ?? []);
   protected readonly history = computed(() => this.active()?.items.filter(i => i.status === 'history')
     .sort((a, b) => (b.purchasedAt ?? '').localeCompare(a.purchasedAt ?? '')) ?? []);
-  protected readonly recent = computed(() => this.active() ? recentItems(this.active()) : []);
+  protected readonly recent = computed(() => this.store.personal());
   protected readonly groups = computed(() => {
     const list = this.active();
     if (!list?.grouped) return [{ name: '', items: this.open() }];
@@ -65,8 +78,8 @@ export class ShoppingPage implements OnInit {
   protected readonly error = signal('');
   protected readonly query = signal('');
   protected readonly suggestions = computed(() => {
-    const term = this.query().trim().toLowerCase();
-    return term ? this.recent().filter(i => i.name.toLowerCase().includes(term)).slice(0, 3) : [];
+    const term = this.query().trim().replace(quantity, '$2');
+    return term ? searchProducts(term, this.recent(), this.entries(), this.active()?.items ?? []).slice(0, 5) : [];
   });
   protected tab = 0;
   protected showRecent = false;
@@ -84,6 +97,22 @@ export class ShoppingPage implements OnInit {
   }
 
   async ngOnInit() {
+    if (this.updates?.isEnabled) {
+      const updates = this.updates;
+      updates.versionUpdates.pipe(takeUntilDestroyed(this.destroy)).subscribe(event => {
+        if (event.type === 'VERSION_READY') this.updateReady.set(true);
+      });
+      const check = () => {
+        if (!document.hidden && !this.updateReady()) void updates.checkForUpdate().catch(() => {});
+      };
+      const interval = setInterval(check, 60000);
+      document.addEventListener('visibilitychange', check);
+      this.destroy.onDestroy(() => {
+        clearInterval(interval);
+        document.removeEventListener('visibilitychange', check);
+      });
+      check();
+    }
     const prefs = JSON.parse(localStorage.getItem(this.preferences) ?? '{}');
     this.currentId.set(prefs.current ?? '');
     this.pinned.set(prefs.pinned ?? []);
@@ -100,6 +129,10 @@ export class ShoppingPage implements OnInit {
 
   protected count(list: ShoppingList) {
     return list.items.filter(i => i.status === 'open').length;
+  }
+
+  protected reload() {
+    if (!this.store.pending()) location.reload();
   }
 
   private remember() {
@@ -120,11 +153,13 @@ export class ShoppingPage implements OnInit {
   protected show(panel: Panel, item?: Item) {
     this.error.set('');
     this.panel.set(panel);
+    this.showIcons = false;
+    if (panel === 'catalog') this.catalogQuery.set('');
     this.name = panel === 'settings' ? this.active().name : '';
     this.order = this.active()?.categoryOrder ?? '01234';
     this.grouped = this.active()?.grouped ?? true;
     if (item) {
-      this.draft = {...item};
+      this.draft = {...item, icon: this.iconFor(item), savePersonal: false};
       this.targets = [item];
     } else if (panel === 'move' || panel === 'copy') {
       this.targets = this.open().filter(i => this.selection().includes(i.id));
@@ -188,23 +223,43 @@ export class ShoppingPage implements OnInit {
     if (saved && !archived) this.select(list.id);
   }
 
-  protected add(previous?: Item) {
+  protected iconFor(item: Product) {
+    return item.icon ?? findProduct(item.name, this.entries())?.icon ?? 'BasketOutline';
+  }
+
+  protected customize(product: Product) {
+    this.show('personal', {
+      ...product, id: crypto.randomUUID(), amount: '', note: '', status: 'open', revision: 0,
+    });
+  }
+
+  protected add(previous?: Product) {
     const text = this.query().trim();
     if (!previous && !text) return;
-    const match = text.match(/^([0-9.,]+\s*(?:kg|g|l|ml|x|×|pcs|Stück))\s+(.+)$/i);
+    const match = text.match(quantity);
     const name = previous?.name ?? match?.[2] ?? text;
-    const existing = this.active().items.find(i => i.status !== 'history' && i.name.toLowerCase() === name.toLowerCase());
+    const key = name.toLowerCase();
+    const personal = this.recent().find(p => p.name.toLowerCase() === key);
+    const last = this.history().find(i => i.name.toLowerCase() === key);
+    const product = personal ?? previous ?? last ?? findProduct(name, this.entries());
+    const exact = product?.name.toLowerCase() === key;
+    const item: Item = {
+      id: crypto.randomUUID(), name, amount: match?.[1] ?? (exact ? product?.amount : '') ?? '', note: '',
+      category: product?.category ?? 4, icon: product?.icon ?? 'BasketOutline',
+      productId: exact ? product?.productId : undefined, status: 'open', revision: 0,
+    };
+    const existing = this.active().items.find(i => i.status !== 'history' && (i.name.toLowerCase() === key
+      || (item.productId && (i.productId ?? findProduct(i.name, this.entries())?.productId) === item.productId)));
     if (existing) {
-      if (existing.status !== 'open') this.status([existing], 'open');
-      if (match) void this.save({kind:'edit', listId:this.active().id, items:[{...existing, amount:match[1]}]});
-      this.query.set('');
+      this.candidate = item;
+      this.duplicate = existing;
+      this.show('duplicate');
       return;
     }
-    const last = previous ?? this.history().find(i => i.name.toLowerCase() === name.toLowerCase());
-    const item: Item = {
-      id: crypto.randomUUID(), name, amount: match?.[1] ?? last?.amount ?? '', note: '',
-      category: last?.category ?? category(name), status: 'open', revision: 0,
-    };
+    this.insert(item);
+  }
+
+  protected insert(item: Item) {
     void this.save({kind:'add', listId:this.active().id, items:[item]});
     this.query.set('');
     this.tab = 0;
@@ -212,7 +267,12 @@ export class ShoppingPage implements OnInit {
 
   protected edit() {
     if (!this.draft.name.trim()) return;
-    void this.save({ kind: 'edit', listId: this.active().id, items: [this.draft] });
+    const match = this.entries().find(p => p.name.toLowerCase() === this.draft.name.trim().toLowerCase());
+    if (match) this.draft.productId = match.productId;
+    else if (this.panel() === 'edit' && this.draft.name !== this.targets[0].name) this.draft.productId = undefined;
+    this.query.set('');
+    const kind = this.panel() === 'personal' ? 'personal' : 'edit';
+    void this.save({ kind, listId: this.active().id, items: [this.draft] });
   }
 
   protected toggle(item: Item) {

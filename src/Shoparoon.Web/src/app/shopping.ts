@@ -9,6 +9,10 @@ export interface Item {
   status: Status;
   revision: number;
   purchasedAt?: string;
+  productId?: string;
+  icon?: string;
+  checkedByMe?: boolean;
+  savePersonal?: boolean;
 }
 
 export interface Member {
@@ -33,7 +37,7 @@ export interface Change {
   id: string;
   userId: string;
   listId: string;
-  kind: 'create' | 'settings' | 'add' | 'edit' | 'delete' | 'move' | 'status' | 'finish';
+  kind: 'create' | 'settings' | 'add' | 'edit' | 'delete' | 'move' | 'status' | 'finish' | 'personal';
   name?: string;
   grouped?: boolean;
   categoryOrder?: string;
@@ -43,6 +47,7 @@ export interface Change {
 }
 
 export function project(lists: ShoppingList[], change: Change): ShoppingList[] {
+  if (change.kind === 'personal') return lists;
   const result = structuredClone(lists);
   const list = result.find(l => l.id === change.listId);
   if (change.kind === 'create' && !list) {
@@ -74,7 +79,10 @@ export function project(lists: ShoppingList[], change: Change): ShoppingList[] {
     }
     if (change.kind === 'status' && item.status === input.status) continue;
     if (change.kind === 'edit') Object.assign(item, input);
-    if (change.kind === 'status') item.status = input.status;
+    if (change.kind === 'status') {
+      item.status = input.status;
+      item.checkedByMe = input.status === 'done';
+    }
     if (change.kind === 'finish') {
       item.status = item.status === 'done' ? 'history' : 'open';
       if (item.status === 'history') item.purchasedAt = new Date().toISOString();

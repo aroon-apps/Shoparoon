@@ -6,6 +6,12 @@
   </aside>
 
   <main>
+    @if (updateReady()) {
+      <div class="alert" role="status">
+        <span i18n="@@updateReady">New version available</span>
+        <button mat-button [disabled]="store.pending() > 0" (click)="reload()" i18n="@@reload">Update</button>
+      </div>
+    }
     @if (store.expired()) {
       <p role="alert" i18n="@@expiredSession">Session expired. Sign in again to sync your changes.</p>
       <a href="./" i18n="@@login">Sign in</a>
@@ -58,7 +64,7 @@
             @if (list.editable) {
               <div class="compact-only">
                 <button class="nav-link" (click)="showRecent = !showRecent" [attr.aria-expanded]="showRecent">
-                  <i shopIcon="history"></i><span i18n="@@frequent">Frequently bought</span>
+                  <i shopIcon="history"></i><span i18n="@@frequent">My items</span>
                   <i [shopIcon]="showRecent ? 'expand_less' : 'expand_more'"></i>
                 </button>
                 @if (showRecent) { <ng-container *ngTemplateOutlet="suggestionsList"></ng-container> }
@@ -94,10 +100,11 @@
         }
         @if (list.editable && tab === 0) {
           <div class="quick">
-            @for (item of suggestions(); track item.id) {
-              <button class="nav-link" (click)="add(item)"><i [shopIcon]="product(item.name)"></i>{{item.name}}<small>{{item.amount}}</small></button>
+            @for (item of suggestions(); track item.name) {
+              <button class="nav-link" (click)="add(item)"><product-icon [icon]="iconFor(item)" />{{item.name}}<small>{{item.amount}}</small></button>
             }
             <form (ngSubmit)="add()" class="entry">
+              <button type="button" class="icon" (click)="show('catalog')" aria-label="Product catalog" i18n-aria-label="@@catalog"><i shopIcon="list"></i></button>
               <input name="article" [ngModel]="query()" (ngModelChange)="query.set($event)" autocomplete="off" maxlength="100"
                 aria-label="Add item" i18n-aria-label="@@add" placeholder="Item or quantity" i18n-placeholder="@@entry" required>
               <button mat-icon-button type="submit" class="primary" aria-label="Add item" i18n-aria-label="@@add"><i shopIcon="add"></i></button>
@@ -126,7 +133,7 @@
 
   @if (active()?.editable) {
     <aside class="suggestions">
-      <h2 i18n="@@frequent">Frequently bought</h2>
+      <h2 i18n="@@frequent">My items</h2>
       <ng-container *ngTemplateOutlet="suggestionsList"></ng-container>
     </aside>
   }
@@ -165,7 +172,7 @@
       @if (selection().length) {
         <i [shopIcon]="selection().includes(item.id) ? 'check_box' : 'check_box_outline_blank'"></i>
       } @else {
-        <span class="food" [attr.data-category]="item.category"><i [shopIcon]="product(item.name)"></i></span>
+        <span class="food" [attr.data-category]="item.category"><product-icon [icon]="iconFor(item)" /></span>
       }
       <span class="description"><strong>{{item.name}}</strong>@if (item.note) {<small>{{item.note}}</small>}</span>
       <span class="amount">{{item.amount}}</span>
@@ -177,13 +184,16 @@
 </ng-template>
 
 <ng-template #suggestionsList>
-  @for (item of recent(); track item.id) {
-    <button class="nav-link" (click)="add(item)">
-      <span class="food" [attr.data-category]="item.category"><i [shopIcon]="product(item.name)"></i></span>
-      <span>{{item.name}}<small>{{item.amount}}</small></span><i shopIcon="add"></i>
-    </button>
+  @for (item of recent(); track item.name) {
+    <div class="member">
+      <button class="nav-link" (click)="add(item)">
+        <span class="food" [attr.data-category]="item.category"><product-icon [icon]="iconFor(item)" /></span>
+        <span>{{item.name}}<small>{{item.amount}}</small></span><i shopIcon="add"></i>
+      </button>
+      <button class="icon" (click)="customize(item)" aria-label="Edit item" i18n-aria-label="@@edit"><i shopIcon="more_horiz"></i></button>
+    </div>
   } @empty {
-    <p class="muted" i18n="@@emptyRecent">Items from finished shopping trips appear here.</p>
+    <p class="muted" i18n="@@emptyRecent">Items you buy or save appear here.</p>
   }
 </ng-template>
 
@@ -201,6 +211,9 @@
           @case ('copy') { <span i18n="@@copyTo">Copy to</span> }
           @case ('archive') { <span i18n="@@archive">Archive</span> }
           @case ('history') { <span i18n="@@history">History</span> }
+          @case ('catalog') { <span i18n="@@catalog">Product catalog</span> }
+          @case ('personal') { <span i18n="@@frequent">My items</span> }
+          @case ('duplicate') { <span i18n="@@duplicate">Already on the list</span> }
           @case ('finish') { <span i18n="@@finish">Finish shopping</span> }
           @case ('invite') { <span i18n="@@join">Join a list</span> }
           @case ('logout') { <span i18n="@@logout">Sign out</span> }
@@ -250,16 +263,26 @@
         }
         @if (!store.lists().some(isArchived)) { <p i18n="@@emptyArchive">No archived lists</p> }
       }
+      @case ('catalog') {
+        <input [ngModel]="catalogQuery()" (ngModelChange)="catalogQuery.set($event)" aria-label="Search products" i18n-aria-label="@@searchProducts" placeholder="Search products" i18n-placeholder="@@searchProducts">
+        @for (item of catalogResults(); track item.name) {
+          <div class="member">
+            <button class="nav-link" (click)="add(item)">
+              <span class="food" [attr.data-category]="item.category"><product-icon [icon]="iconFor(item)" /></span>
+              <span>{{item.name}}<small>{{item.amount}}</small></span><i shopIcon="add"></i>
+            </button>
+            <button class="icon" (click)="customize(item)" aria-label="Edit item" i18n-aria-label="@@edit"><i shopIcon="more_horiz"></i></button>
+          </div>
+        }
+      }
+      @case ('duplicate') {
+        <p>{{duplicate.name}} · {{duplicate.amount}}</p>
+        <button mat-button (click)="show('edit', duplicate)" i18n="@@adjustAmount">Change quantity</button>
+        <button mat-flat-button (click)="insert(candidate)" i18n="@@separate">Add separately</button>
+      }
+      @case ('personal') { <ng-container *ngTemplateOutlet="productForm"></ng-container> }
       @case ('edit') {
-        <form (ngSubmit)="edit()">
-          <label><span i18n="@@itemName">Item</span><input name="name" [(ngModel)]="draft.name" maxlength="100" required></label>
-          <label><span i18n="@@amount">Quantity and unit</span><input name="amount" [(ngModel)]="draft.amount" maxlength="40"></label>
-          <label><span i18n="@@category">Department</span><select name="category" [(ngModel)]="draft.category">
-            @for (c of categories; track c; let i = $index) { <option [ngValue]="i">{{c}}</option> }
-          </select></label>
-          <label><span i18n="@@note">Note</span><textarea name="note" [(ngModel)]="draft.note" maxlength="250" rows="2"></textarea></label>
-          <button mat-flat-button [disabled]="!draft.name.trim()" i18n="@@save">Save</button>
-        </form>
+        <ng-container *ngTemplateOutlet="productForm"></ng-container>
         @if (draft.status === 'open') {
           <button class="nav-link" (click)="status([draft],'next')"><i shopIcon="event_upcoming"></i><span i18n="@@defer">Save for next time</span></button>
           <button class="nav-link" (click)="show('move',draft)"><i shopIcon="arrow_forward"></i><span i18n="@@move">Move</span></button>
@@ -276,7 +299,7 @@
       @case ('history') {
         @for (item of history(); track item.id) {
           <button class="nav-link" (click)="add(item)" [disabled]="!active().editable">
-            <i [shopIcon]="product(item.name)"></i><span>{{item.name}}<small>{{item.amount}}</small></span>
+            <product-icon [icon]="iconFor(item)" /><span>{{item.name}}<small>{{item.amount}}</small></span>
             @if (active().editable) { <i shopIcon="add"></i> }
           </button>
         } @empty { <p i18n="@@emptyHistory">No completed purchases yet.</p> }
@@ -314,4 +337,31 @@
   @for (list of destinationLists(); track list.id) {
     <button class="nav-link" (click)="transfer(list.id)"><i shopIcon="list"></i>{{list.name}}</button>
   } @empty { <p i18n="@@noDestination">No other editable list available.</p> }
+</ng-template>
+
+<ng-template #productForm>
+  <form (ngSubmit)="edit()">
+  <label><span i18n="@@itemName">Item</span><input name="name" [(ngModel)]="draft.name" maxlength="100" required></label>
+  @if (panel() === 'edit') {<label><span i18n="@@amount">Quantity and unit</span><input name="amount" [(ngModel)]="draft.amount" maxlength="40"></label> }
+  <label><span i18n="@@category">Department</span><select name="category" [(ngModel)]="draft.category">
+    @for (c of categories; track c; let i = $index) { <option [ngValue]="i">{{c}}</option> }
+  </select></label>
+  @if (panel() === 'edit') {<label><span i18n="@@note">Note</span><textarea name="note" [(ngModel)]="draft.note" maxlength="250" rows="2"></textarea></label> }
+  <button class="nav-link" type="button" (click)="showIcons = !showIcons" [attr.aria-expanded]="showIcons">
+    <span class="food" [attr.data-category]="draft.category"><product-icon [icon]="iconFor(draft)" /></span>
+    <span i18n="@@chooseIcon">Choose icon</span><i shopIcon="expand_more"></i>
+  </button>
+  @if (showIcons) {
+    <div class="icon-picker">
+      @for (icon of icons; track icon) {
+        <button class="icon" type="button" [attr.aria-label]="icon" [attr.aria-pressed]="draft.icon === icon"
+          (click)="draft.icon = icon; showIcons = false"><product-icon [icon]="icon" /></button>
+      }
+    </div>
+  }
+  @if (panel() === 'edit') { <label class="inline"><input name="savePersonal" type="checkbox" [(ngModel)]="draft.savePersonal">
+    <span i18n="@@savePersonal">Also save in My items</span>
+  </label> }
+  <button mat-flat-button [disabled]="!draft.name.trim()" i18n="@@save">Save</button>
+</form>
 </ng-template>

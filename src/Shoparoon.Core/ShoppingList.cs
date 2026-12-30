@@ -24,6 +24,9 @@ public sealed class ShoppingItem
     public int Revision { get; set; }
     public DateTimeOffset CreatedAt { get; init; }
     public DateTimeOffset? PurchasedAt { get; set; }
+    public Guid? CheckedBy { get; set; }
+    public string? ProductId { get; set; }
+    public string? Icon { get; set; }
 }
 
 public sealed class ListMember

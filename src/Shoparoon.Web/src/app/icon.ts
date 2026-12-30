@@ -49,28 +49,3 @@ type SymbolName = typeof symbols[number];
 export class ShopIcon {
   readonly shopIcon = input.required<SymbolName>();
 }
-
-export function product(name: string): SymbolName {
-  const match = name.toLowerCase();
-  if (/apfel|äpfel|apple/.test(match)) return 'nutrition';
-  if (/karotte|möhre|carrot/.test(match)) return 'grocery';
-  if (/milch|milk|joghurt|yogurt/.test(match)) return 'local_drink';
-  if (/brot|bread|brötchen/.test(match)) return 'bakery_dining';
-  if (/banan/.test(match)) return 'nutrition';
-  if (/kaffee|coffee/.test(match)) return 'local_cafe';
-  if (/tomat|cherr/.test(match)) return 'nutrition';
-  if (/eier|egg/.test(match)) return 'egg';
-  if (/nudel|pasta/.test(match)) return 'ramen_dining';
-  if (/tee|tea|salat/.test(match)) return 'eco';
-  if (/käse|cheese/.test(match)) return 'lunch_dining';
-  return 'shopping_basket';
-}
-
-export function category(name: string) {
-  const icon = product(name);
-  if (['nutrition', 'grocery', 'eco'].includes(icon)) return 0;
-  if (['local_drink', 'egg', 'lunch_dining'].includes(icon)) return 1;
-  if (icon === 'bakery_dining') return 2;
-  if (['local_cafe', 'ramen_dining'].includes(icon)) return 3;
-  return 4;
-}
