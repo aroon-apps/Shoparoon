@@ -1,0 +1,59 @@
+name: shoparoon-test
+services:
+  server:
+    image: ghcr.io/aroon-apps/shoparoon:test-8bade1307ca66165b361cc23c5611a65bed679b4
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Testing
+      Shoparoon__Origin: https://${SHOPAROON_HOST:?Set the test hostname}
+      Shoparoon__AdministratorEmail: ${SHOPAROON_ADMIN_EMAIL:?Set the administrator email}
+      ConnectionStrings__shoparoon: Host=postgres;Database=shoparoon;Username=shoparoon;Password=${POSTGRES_PASSWORD:?Set a database password}
+      Mail__Host: mailpit
+      Mail__Port: 1025
+    volumes:
+      - keys:/app/keys
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    networks:
+      - proxy
+      - private
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: ${TRAEFIK_NETWORK:?Set the proxy network}
+      traefik.http.routers.shoparoon-test.rule: Host(`${SHOPAROON_HOST}`)
+      traefik.http.routers.shoparoon-test.entrypoints: ${TRAEFIK_ENTRYPOINT:?Set the HTTPS entrypoint}
+      traefik.http.routers.shoparoon-test.tls: "true"
+      traefik.http.routers.shoparoon-test.tls.certresolver: ${TRAEFIK_CERTRESOLVER:?Set the certificate resolver}
+      traefik.http.services.shoparoon-test.loadbalancer.server.port: "8080"
+  postgres:
+    image: postgres:18.6
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: shoparoon
+      POSTGRES_USER: shoparoon
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "shoparoon", "-d", "shoparoon"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    networks: [private]
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-5825}:8025"
+    networks: [private]
+networks:
+  private:
+  proxy:
+    external: true
+    name: ${TRAEFIK_NETWORK}
+volumes:
+  database:
+  keys:
